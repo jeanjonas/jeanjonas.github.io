@@ -132,6 +132,11 @@ h2{font-family:var(--hud);font-size:clamp(28px,3.6vw,40px);font-weight:700;lette
 .proj-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
 .proj-cover:hover img{transform:scale(1.03)}
 .proj .btn{margin-top:16px;padding:10px 16px;font-size:14px}
+.proj-ic.img img{width:100%;height:100%;display:block}
+.proj .plinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.proj .plinks .btn{margin-top:0}
+.bluysh{margin-top:18px;font-size:14px;color:var(--muted);border:1px dashed var(--line2);padding:14px 18px}
+.bluysh a{color:var(--amber)}
 @media (max-width:620px){.proj{grid-template-columns:1fr}.feat{grid-template-columns:1fr}.proj-cover{width:100%}}
 
 /* approach */
@@ -267,63 +272,65 @@ footer{padding:36px 0 48px;color:var(--dim);font-size:13px;text-align:center}
   <div class="wrap">
     <div class="eyebrow" data-i18n="p.eyebrow">projetos pessoais</div>
     <h2 data-i18n="p.title">Fora do trabalho, também construo</h2>
-    <p class="sub" data-i18n="p.sub">Projetos próprios, do zero, para entender o produto pelo lado de quem desenvolve e aplicar QA de ponta a ponta.</p>
+    <p class="sub" data-i18n="p.sub">Projetos próprios, do zero até a loja, para entender o produto pelo lado de quem desenvolve e aplicar QA de ponta a ponta.</p>
     <div class="projs">
     <article class="proj">
-      <a class="proj-cover" href="https://jeanqa.itch.io/escalada" target="_blank" rel="noopener"><img src="https://img.itch.zone/aW1nLzMxNzQwMDI1LnBuZw==/original/QF9I6B.png" alt="Capa do jogo Escalada" loading="lazy"></a>
+      <div class="proj-ic img" aria-hidden="true"><img src="data:image/webp;base64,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" alt=""></div>
       <div>
         <h3>Escalada</h3>
-        <span class="status live"><i></i><span data-i18n="e.status">PUBLICADO · v2.1.1 NO ITCH.IO</span></span>
-        <p data-i18n="e.desc">Jogo de plataforma vertical feito no Godot 4. Você é uma pequena chama escalando uma montanha de gelo: as bolas de fogo derretem os blocos e abrem caminho, enquanto a água sobe atrás de você. Roda no navegador, no computador e no celular.</p>
-        <p class="qa" data-i18n="e.qa">Conduzi como um projeto de QA: especificação em ondas, testes automáticos e roteiro de teste manual a cada versão, com IA como par de programação.</p>
+        <span class="status live"><i></i><span data-i18n="e.status">v2.5 NO ITCH.IO · ANDROID EM TESTE FECHADO NA GOOGLE PLAY</span></span>
+        <p data-i18n="e.desc">Jogo de plataforma vertical feito no Godot 4. Você é a Faísca, uma pequena chama que sobe uma montanha de gelo: as bolas de fogo derretem os blocos e abrem caminho, enquanto a água sobe atrás de você. Joga no navegador e no Android.</p>
+        <p class="qa" data-i18n="e.qa">Conduzi como um projeto de QA, com IA como par de programação: especificação em ondas, 36 testes automáticos de lógica (com golden test dos mapas) e 28 testes de cena com gdUnit4 que simulam toque, teclado, gamepad e o botão voltar do Android. Cada versão passa por roteiro de teste no celular e no tablet.</p>
         <ul class="feat">
           <li data-i18n="e.f1">5 fases e modo Remix após o andar 125</li>
           <li data-i18n="e.f2">Desafio diário igual para todos</li>
-          <li data-i18n="e.f3">Loja de skins, 15 troféus e estatísticas</li>
-          <li data-i18n="e.f4">Teclado, gamepad e controles de toque</li>
-          <li data-i18n="e.f5">18 testes automáticos, com golden test dos mapas</li>
-          <li data-i18n="e.f6">Sementes reproduzíveis e ferramentas de debug</li>
+          <li data-i18n="e.f3">Loja com 8 visuais, 15 troféus e estatísticas</li>
+          <li data-i18n="e.f4">Personagem e inimigos que reagem ao jogador</li>
+          <li data-i18n="e.f5">Tela cheia em qualquer celular, botões ajustáveis e modo canhoto</li>
+          <li data-i18n="e.f6">Android com anúncios e compra para removê-los</li>
         </ul>
-        <div class="tags"><span class="tag">Godot 4</span><span class="tag">GDScript</span><span class="tag">HTML5</span><span class="tag" data-i18n="e.t1">Testes automatizados</span></div>
-        <a class="btn primary" href="https://jeanqa.itch.io/escalada" target="_blank" rel="noopener" data-i18n="e.cta">Jogar no itch.io →</a>
+        <div class="tags"><span class="tag">Godot 4</span><span class="tag">GDScript</span><span class="tag">Android</span><span class="tag">HTML5</span><span class="tag">gdUnit4</span><span class="tag">AdMob</span></div>
+        <div class="plinks"><a class="btn primary" href="https://jeanqa.itch.io/escalada" target="_blank" rel="noopener" data-i18n="e.cta">Jogar no itch.io →</a></div>
       </div>
     </article>
     <article class="proj">
       <div class="proj-ic app" aria-hidden="true"><svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#0F1D3A"/><g fill="none" stroke="#4FD8E8" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M36 50 C 26 51 22 41 28 35 C 25 26 34 19 42 22 C 46 14 58 14 62 21 C 71 18 79 25 77 33 C 84 38 82 49 74 50"/><path d="M50 20 C 47 27 53 31 50 38"/><path d="M33 31 C 37 29 41 31 42 35"/><path d="M66 27 C 63 30 64 34 68 35"/></g><path d="M14 44h8l8 30h38l7-24H25" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="84" r="4.5" fill="#FFFFFF"/><circle cx="63" cy="84" r="4.5" fill="#FFFFFF"/></svg></div>
       <div>
         <h3>Mercado na Memória</h3>
-        <span class="status"><i></i><span data-i18n="p.status">EM DESENVOLVIMENTO</span></span>
-        <p data-i18n="p.desc">App Android de lista de compras: organiza os itens por categoria, mostra o total da compra antes do caixa e ajuda a lembrar do que falta. Em preparação para a Google Play.</p>
+        <span class="status"><i></i><span data-i18n="p.status">v1.0 · TESTE FECHADO NA GOOGLE PLAY</span></span>
+        <p data-i18n="p.desc">App Android de lista de compras que lembra o que você pagou: registra o preço de cada item e, na próxima compra, mostra quanto custou antes e em qual comércio saiu mais barato. Sem cadastro e sem servidor: os dados ficam no celular.</p>
+        <p class="qa" data-i18n="p.qa">74 testes unitários e 15 fluxos ponta a ponta com Maestro, rodados nos temas claro e escuro. A build de release, já otimizada para a loja, é testada no aparelho antes de cada envio.</p>
         <ul class="feat">
-          <li data-i18n="p.f1">Várias listas, itens agrupados por categoria</li>
-          <li data-i18n="p.f2">Preço × quantidade, total e barra de progresso do carrinho</li>
-          <li data-i18n="p.f3">Comparação de preços entre comércios</li>
-          <li data-i18n="p.f4">Histórico e relatórios de gastos</li>
-          <li data-i18n="p.f5">Entrada por voz, widget e compartilhamento da lista</li>
-          <li data-i18n="p.f6">Deslizar para apagar, com opção de desfazer</li>
+          <li data-i18n="p.f1">Várias listas por seção do mercado, com sugestões</li>
+          <li data-i18n="p.f2">Preço por comércio e comparação entre comércios</li>
+          <li data-i18n="p.f3">Histórico, relatórios e orçamento com aviso</li>
+          <li data-i18n="p.f4">Modelos de lista e ordem dos corredores</li>
+          <li data-i18n="p.f5">Voz, widget e lista colada de outro app</li>
+          <li data-i18n="p.f6">Backup e restauração, tema claro e escuro</li>
         </ul>
-        <div class="tags"><span class="tag">Kotlin</span><span class="tag">Jetpack Compose</span><span class="tag">Android</span><span class="tag" data-i18n="p.t1">Banco de dados local</span><span class="tag" data-i18n="p.t2">Tema claro e escuro</span><span class="tag" data-i18n="p.t3">6 idiomas</span></div>
+        <div class="tags"><span class="tag">Kotlin</span><span class="tag">Jetpack Compose</span><span class="tag">Android</span><span class="tag">Maestro</span><span class="tag">Play Billing</span><span class="tag" data-i18n="p.t3">6 idiomas</span></div>
       </div>
     </article>
     <article class="proj">
       <div class="proj-ic app light" aria-hidden="true"><svg viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="#F2EFEA"/><g transform="rotate(-15 54 55)"><path d="M24,55 A30,10 0 0,1 84,55" fill="none" stroke="#2E7D74" stroke-width="4.5" stroke-linecap="round"/></g><path d="M42,35 H66 V75 H42 Z" fill="#8CC3BA"/><path d="M42,43 H66 M42,50 H66 M42,60 H66 M42,67 H66" stroke="#2E7D74" stroke-opacity=".35" stroke-width="1.6"/><path fill="#2E7D74" d="M41,29 H67 A3,3 0 0,1 70,32 V34 A3,3 0 0,1 67,37 H41 A3,3 0 0,1 38,34 V32 A3,3 0 0,1 41,29 Z"/><path fill="#2E7D74" d="M41,73 H67 A3,3 0 0,1 70,76 V78 A3,3 0 0,1 67,81 H41 A3,3 0 0,1 38,78 V76 A3,3 0 0,1 41,73 Z"/><g transform="rotate(-15 54 55)"><path d="M84,55 A30,10 0 0,1 24,55 M84,55 C87,60 85,66 80,69" fill="none" stroke="#2E7D74" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
       <div>
         <h3>Carretel</h3>
-        <span class="status"><i></i><span data-i18n="c2.status">EM DESENVOLVIMENTO</span></span>
+        <span class="status"><i></i><span data-i18n="c2.status">v1.0 · TESTE FECHADO NA GOOGLE PLAY</span></span>
         <p data-i18n="c2.desc">App Android de notas e estudos num caderno infinito em loop: as anotações ficam numa roda contínua que você gira com o dedo, com inércia e vibração. Os cartões de estudo voltam na hora certa, com revisão espaçada. O slogan: "notas e cartões que voltam para você".</p>
-        <p class="qa" data-i18n="c2.qa">Construído em 10 marcos, cada um com critérios de aceite, roteiro de teste manual e validação no celular, com IA como par de programação. 235 testes unitários.</p>
+        <p class="qa" data-i18n="c2.qa">Construído em 21 marcos, cada um com critérios de aceite e roteiro de teste no aparelho, com IA como par de programação. 466 testes unitários e 14 fluxos ponta a ponta com Maestro, que usam dados de teste e um relógio simulado presentes só na build de desenvolvimento.</p>
         <ul class="feat">
           <li data-i18n="c2.f1">Caderno em loop com inércia, vibração e efeito 3D</li>
-          <li data-i18n="c2.f2">Revisão espaçada (SM-2) com cartões de frente e verso</li>
-          <li data-i18n="c2.f3">Importação de baralhos do Anki</li>
-          <li data-i18n="c2.f4">Várias rodas por assunto, Markdown leve e #tags</li>
-          <li data-i18n="c2.f5">Busca em todas as rodas, marcos e minimapa</li>
-          <li data-i18n="c2.f6">Backup completo e exportação em Markdown</li>
+          <li data-i18n="c2.f2">Cartões de frente e verso com revisão espaçada</li>
+          <li data-i18n="c2.f3">Importa baralhos do Anki, PDFs e listas coladas</li>
+          <li data-i18n="c2.f4">Várias rodas por assunto, Markdown leve, #tags e busca</li>
+          <li data-i18n="c2.f5">Tela Hoje, lembrete diário, widget e leitura em voz alta</li>
+          <li data-i18n="c2.f6">Funciona offline, com backup completo</li>
         </ul>
-        <div class="tags"><span class="tag">Kotlin</span><span class="tag">Jetpack Compose</span><span class="tag">Room</span><span class="tag">Android</span><span class="tag" data-i18n="c2.t1">Testes unitários</span></div>
+        <div class="tags"><span class="tag">Kotlin</span><span class="tag">Jetpack Compose</span><span class="tag">Room</span><span class="tag">Android</span><span class="tag">Maestro</span><span class="tag" data-i18n="c2.t1">4 idiomas</span></div>
       </div>
     </article>
     </div>
+    <p class="bluysh" data-i18n-html="p.bluysh">Os três apps são publicados na Google Play pela <a href="https://bluyshcorp-hub.github.io" target="_blank" rel="noopener">BluYsh</a>, minha conta de desenvolvedor. Estão em teste fechado; se quiser testar, <a href="https://groups.google.com/g/testadores-bluysh" target="_blank" rel="noopener">entre no grupo de testadores</a>.</p>
   </div>
 </section>
 
@@ -390,7 +397,7 @@ footer{padding:36px 0 48px;color:var(--dim);font-size:13px;text-align:center}
       <div class="skill"><h3 data-i18n="s.c1">Testes em games</h3><ul>
         <li data-i18n="s.c1a">Regras de jogo e gameplay</li><li data-i18n="s.c1b">Multiplayer online</li><li data-i18n="s.c1c">Testes exploratórios</li><li data-i18n="s.c1d">Regressão e homologação</li><li data-i18n="s.c1e">Mobile (Android e iOS)</li></ul></div>
       <div class="skill"><h3 data-i18n="s.c2">Automação</h3><ul>
-        <li>Python</li><li>Cypress</li><li>Appium</li><li>Unity3D</li><li>CI/CD</li></ul></div>
+        <li>Python</li><li>Cypress</li><li>Appium</li><li>Unity3D</li><li>Maestro</li><li>CI/CD</li></ul></div>
       <div class="skill"><h3 data-i18n="s.c3">Ferramentas</h3><ul>
         <li>Jira</li><li>Git</li><li>SQL</li><li data-i18n="s.c3a">Testes de performance</li><li>Linux</li></ul></div>
       <div class="skill"><h3 data-i18n="s.c4">Liderança e processo</h3><ul>
@@ -513,18 +520,21 @@ const I18N = { en:{
  "f.edu":"Education","f.e1":"Bachelor's in IT Management · Anhanguera","f.e2":"Associate degree in Computer Networks · SENAI Florianópolis","f.e3":"Associate degree in Technology Management · SENAC Florianópolis",
  "f.cert":"Certifications & courses","f.c2":"Performance Testing · 4ALL Tests","f.c4":"Scrum in Practice · Udemy","f.c5":"Automated Testing · Udemy",
  "c.eyebrow":"contact","c.title":"Get in touch","c.sub":"I enjoy exchanging experiences about software quality, test automation and game development. Feel free to reach out.","c.mail":"Send an email",
- "p.eyebrow":"side projects","p.title":"Outside work, I build too","p.sub":"My own projects, built from scratch, to understand the product from a developer's side and apply QA end to end.",
- "e.status":"RELEASED · v2.1.1 ON ITCH.IO","e.desc":"Vertical platformer made in Godot 4. You're a little flame climbing a mountain of ice: fireballs melt the blocks and open the way while the water rises behind you. Plays in desktop and mobile browsers.","e.qa":"Run as a QA project: specs in waves, automated tests and a manual test script for every release, with AI as a pair programmer.",
- "e.f1":"5 stages plus a Remix mode past floor 125","e.f2":"Daily Challenge, the same for everyone","e.f3":"Skin shop, 15 trophies and stats","e.f4":"Keyboard, gamepad and touch controls","e.f5":"18 automated tests, including a golden test of the maps","e.f6":"Reproducible seeds and debug tools","e.t1":"Automated testing","e.cta":"Play on itch.io →",
- "p.status":"IN DEVELOPMENT","p.desc":"An Android shopping list app (the name means “Market in Memory”): it groups items by category, shows your total before checkout and helps you remember what’s missing. Being prepared for Google Play.",
- "c2.status":"IN DEVELOPMENT","c2.desc":"An Android notes and study app built as an infinite looping notebook: your notes sit on a continuous wheel you spin with your finger, with inertia and haptics. Study cards come back at the right time through spaced repetition. Its tagline: \"notes and cards that come back to you\". (The name means “Spool”.)","c2.qa":"Built in 10 milestones, each with acceptance criteria, a manual test script and on-device validation, with AI as a pair programmer. 235 unit tests.",
- "c2.f1":"Looping notebook with inertia, haptics and a 3D drum effect","c2.f2":"Spaced repetition (SM-2) with front/back flip cards","c2.f3":"Anki deck import","c2.f4":"Multiple wheels per subject, light Markdown and #tags","c2.f5":"Search across all wheels, bookmarks and minimap","c2.f6":"Full backup and Markdown export","c2.t1":"Unit testing",
- "p.f1":"Multiple lists, items grouped by category","p.f2":"Price × quantity, totals and a cart progress bar","p.f3":"Price comparison across stores","p.f4":"Spending history and reports","p.f5":"Voice input, home-screen widget and list sharing","p.f6":"Swipe to delete, with undo","p.t1":"Local database","p.t2":"Light & dark themes","p.t3":"6 languages",
+ "p.eyebrow":"side projects","p.title":"Outside work, I build too","p.sub":"My own projects, from scratch all the way to the store, to understand the product from a developer's side and apply QA end to end.",
+ "e.status":"v2.5 ON ITCH.IO · ANDROID IN CLOSED TESTING ON GOOGLE PLAY","e.desc":"Vertical platformer made in Godot 4. You're Faísca, a little flame climbing a mountain of ice: fireballs melt the blocks and open the way while the water rises behind you. Plays in the browser and on Android.","e.qa":"Run as a QA project, with AI as a pair programmer: specs in waves, 36 automated logic tests (including a golden test of the maps) and 28 gdUnit4 scene tests that simulate touch, keyboard, gamepad and the Android back button. Every release goes through a test script on a phone and a tablet.",
+ "e.f1":"5 stages plus a Remix mode past floor 125","e.f2":"Daily Challenge, the same for everyone","e.f3":"Shop with 8 skins, 15 trophies and stats","e.f4":"A hero and enemies that react to the player","e.f5":"Full screen on any phone, adjustable buttons and a left-handed layout","e.f6":"Android version with ads and a purchase to remove them","e.cta":"Play on itch.io →",
+ "p.status":"v1.0 · CLOSED TESTING ON GOOGLE PLAY","p.desc":"An Android shopping list app (the name means “Market in Memory”) that remembers what you paid: it saves each item's price and, next time, shows what it cost before and which store was cheapest. No sign-up and no server: your data stays on the phone.","p.qa":"74 unit tests and 15 end-to-end Maestro flows, run in both light and dark themes. The release build, already optimized for the store, is tested on a real device before every upload.",
+ "c2.status":"v1.0 · CLOSED TESTING ON GOOGLE PLAY","c2.desc":"An Android notes and study app built as an infinite looping notebook: your notes sit on a continuous wheel you spin with your finger, with inertia and haptics. Study cards come back at the right time through spaced repetition. Its tagline: \"notes and cards that come back to you\". (The name means “Spool”.)","c2.qa":"Built in 21 milestones, each with acceptance criteria and an on-device test script, with AI as a pair programmer. 466 unit tests and 14 end-to-end Maestro flows that use test data and a simulated clock present only in the development build.",
+ "c2.f1":"Looping notebook with inertia, haptics and a 3D drum effect","c2.f2":"Front/back study cards with spaced repetition","c2.f3":"Imports Anki decks, PDFs and pasted lists","c2.f4":"Multiple wheels per subject, light Markdown, #tags and search","c2.f5":"Today screen, daily reminder, widget and read-aloud","c2.f6":"Works offline, with full backup","c2.t1":"4 languages",
+ "p.f1":"Multiple lists by store section, with suggestions","p.f2":"Price per store and store comparison","p.f3":"History, reports and a budget with alerts","p.f4":"List templates and aisle order","p.f5":"Voice input, widget and lists pasted from other apps","p.f6":"Backup and restore, light and dark themes","p.t3":"6 languages",
+ "p.bluysh":"All three apps are published on Google Play by <a href=\"https://bluyshcorp-hub.github.io\" target=\"_blank\" rel=\"noopener\">BluYsh</a>, my developer account. They are in closed testing; if you'd like to try them, <a href=\"https://groups.google.com/g/testadores-bluysh\" target=\"_blank\" rel=\"noopener\">join the testers group</a>.",
  "foot":"Built with HTML and CSS, tested before shipping."
 }};
 
 const PT = {};
 document.querySelectorAll('[data-i18n]').forEach(el=>PT[el.dataset.i18n]=el.textContent);
+const PTH = {};
+document.querySelectorAll('[data-i18n-html]').forEach(el=>PTH[el.dataset.i18nHtml]=el.innerHTML);
 
 function renderGames(lang){
   const L = lang==='en';
@@ -548,6 +558,7 @@ function renderGames(lang){
 
 function setLang(lang){
   document.documentElement.lang = lang==='en'?'en':'pt-BR';
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{const k=el.dataset.i18nHtml; el.innerHTML = lang==='en' ? (I18N.en[k]??PTH[k]) : PTH[k];});
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     const k=el.dataset.i18n; el.textContent = lang==='en' ? (I18N.en[k]??PT[k]) : PT[k];
   });
