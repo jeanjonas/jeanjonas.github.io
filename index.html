@@ -133,8 +133,14 @@ h2{font-family:var(--hud);font-size:clamp(28px,3.6vw,40px);font-weight:700;lette
 .proj-cover:hover img{transform:scale(1.03)}
 .proj .btn{margin-top:16px;padding:10px 16px;font-size:14px}
 .proj-ic.img img{width:100%;height:100%;display:block}
-.proj-ic.tool{background:#16181b;border:1px solid rgba(240,168,48,.45)}
-.proj-ic.tool svg{width:100%;height:100%;display:block}
+.proj-shot{margin:4px 0 14px;border:1px solid var(--line2);background:#101214;overflow:hidden}
+.proj-shot img{display:block;width:100%;height:auto}
+.proj-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 0 10px;margin:0 0 12px;scrollbar-width:thin}
+.proj-strip a{flex:0 0 auto;display:block;border:1px solid var(--line2);background:#101214}
+.proj-strip a:hover{border-color:var(--amber)}
+.proj-strip img{display:block;width:128px;height:auto}
+.proj .note{font-size:13.5px;color:var(--dim);border-top:1px dashed var(--line2);padding-top:10px;margin-top:2px}
+.proj .btn.ghost{background:transparent}
 .proj .plinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .proj .plinks .btn{margin-top:0}
 .bluysh{margin-top:18px;font-size:14px;color:var(--muted);border:1px dashed var(--line2);padding:14px 18px}
@@ -332,22 +338,25 @@ footer{padding:36px 0 48px;color:var(--dim);font-size:13px;text-align:center}
       </div>
     </article>
     <article class="proj">
-      <div class="proj-ic tool" aria-hidden="true"><svg viewBox="0 0 96 96"><g stroke="#f0a830" stroke-width="3" stroke-linecap="round" fill="none"><rect x="28" y="28" width="40" height="40" rx="5"/><line x1="36" y1="22" x2="36" y2="28"/><line x1="36" y1="68" x2="36" y2="74"/><line x1="22" y1="36" x2="28" y2="36"/><line x1="68" y1="36" x2="74" y2="36"/><line x1="48" y1="22" x2="48" y2="28"/><line x1="48" y1="68" x2="48" y2="74"/><line x1="22" y1="48" x2="28" y2="48"/><line x1="68" y1="48" x2="74" y2="48"/><line x1="60" y1="22" x2="60" y2="28"/><line x1="60" y1="68" x2="60" y2="74"/><line x1="22" y1="60" x2="28" y2="60"/><line x1="68" y1="60" x2="74" y2="60"/></g><polyline points="32,50 40,50 44,40 50,58 54,46 58,50 64,50" fill="none" stroke="#7cc47f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="proj-ic img"><img src="assets/bancada/icone-pulso.webp" width="192" height="192" data-i18n-alt="b.icon" alt="Ícone Pulso do Bancada: um chip cinza com uma linha amarela de diagnóstico, em fundo grafite"></div>
       <div>
-        <h3>Diagnósticos de bancada</h3>
-        <span class="status live"><i></i><span data-i18n="d.status">NO AR · APP WEB</span></span>
-        <p data-i18n="d.desc">Manual de consulta para manutenção de computadores, feito como app web para o meu uso na bancada e para estudo. Cada defeito vira uma ficha: o que se observa, por que acontece, as causas da mais comum à mais rara e um fluxograma de testes do mais simples ao mais complexo.</p>
-        <p class="qa" data-i18n="d.qa">É a lógica de QA aplicada à manutenção: partir do sintoma, levantar hipóteses, testar na ordem do mais barato para o mais caro e só concluir depois de verificar. São 190 fichas, 87 de hardware e 103 de software.</p>
+        <h3>Bancada</h3>
+        <span class="status"><i></i><span data-i18n="b.status">PROTÓTIPO ANDROID · APK DE TESTE</span></span>
+        <figure class="proj-shot"><img src="assets/bancada/bancada-telas-capa.webp" width="1280" height="710" loading="lazy" data-i18n-alt="b.cover" alt="Quatro telas do Bancada lado a lado: início no tema claro, início no tema escuro, ficha no tema claro e testes da ficha no tema escuro"></figure>
+        <p data-i18n="b.desc">App Android de consulta para técnicos de manutenção de computadores. São 190 fichas de diagnóstico de hardware e software, cada uma com sintomas, causas por frequência, 7 testes em ordem, alertas e ferramentas. Também tem testes rápidos, códigos de erro do Windows e glossário, e o conteúdo todo funciona offline, dentro do app.</p>
+        <p class="qa" data-i18n="b.qa">Testei três direções de design: Oficina, escura e industrial; Laudo, clara e clínica; e Placa, em Material You. A versão final usa a identidade da Oficina (grafite com amarelo de multímetro), a navegação inferior da Placa e um tema claro inspirado no Laudo. As escolhas partiram do uso real: uso com uma mão só na bancada, leitura rápida com qualquer luz, o atendimento em andamento sempre à vista e um resumo com aparência profissional para o cliente.</p>
         <ul class="feat">
-          <li data-i18n="d.f1">Fichas com fluxograma de testes e progresso salvo no navegador</li>
-          <li data-i18n="d.f2">Tabela de testes rápidos para os defeitos mais comuns</li>
-          <li data-i18n="d.f3">Checklist de manutenção preventiva, do recebimento à entrega</li>
-          <li data-i18n="d.f4">Guia de compatibilidade: soquete, chipset, memória e energia</li>
-          <li data-i18n="d.f5">Códigos de erro, limpeza do Windows, otimização e pós-formatação</li>
-          <li data-i18n="d.f6">Resumo da ficha pronto para print e glossário ao toque</li>
+          <li data-i18n="b.f1">Atendimentos com cliente, equipamento, até 6 fotos, testes marcados e conclusão</li>
+          <li data-i18n="b.f2">Resumo da ficha em imagem para mandar ao cliente pelo WhatsApp</li>
+          <li data-i18n="b.f3">Fichas favoritas e relatório do atendimento em texto</li>
+          <li data-i18n="b.f4">Tema automático, claro ou escuro</li>
+          <li data-i18n="b.f5">Botão "Novo atendimento" que encolhe ao rolar a tela</li>
+          <li data-i18n="b.f6">Ícone Pulso adaptativo, com versão monocromática para o Android 13+</li>
         </ul>
-        <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">Hardware</span><span class="tag">Windows</span></div>
-        <div class="plinks"><a class="btn primary" href="diagnosticos/#inicio" target="_blank" rel="noopener" data-i18n="d.cta">Abrir o app →</a></div>
+        <div class="proj-strip"><a href="assets/bancada/tela-inicio-claro.webp" target="_blank" rel="noopener"><img src="assets/bancada/tela-inicio-claro.webp" width="540" height="1169" loading="lazy" data-i18n-alt="b.s1" alt="Tela inicial do Bancada no tema claro, com busca por sintoma, atendimento em andamento e atalhos"></a><a href="assets/bancada/tela-inicio-escuro.webp" target="_blank" rel="noopener"><img src="assets/bancada/tela-inicio-escuro.webp" width="540" height="1169" loading="lazy" data-i18n-alt="b.s2" alt="Tela inicial do Bancada no tema escuro, com o botão Novo atendimento"></a><a href="assets/bancada/tela-ficha-claro.webp" target="_blank" rel="noopener"><img src="assets/bancada/tela-ficha-claro.webp" width="540" height="1169" loading="lazy" data-i18n-alt="b.s3" alt="Ficha 001, Computador não liga e não dá nenhum sinal, com sintomas no tema claro"></a><a href="assets/bancada/tela-ficha-testes-escuro.webp" target="_blank" rel="noopener"><img src="assets/bancada/tela-ficha-testes-escuro.webp" width="540" height="1169" loading="lazy" data-i18n-alt="b.s4" alt="Ficha 001 no tema escuro, com as causas por frequência e os testes em ordem"></a><a href="assets/bancada/tela-mais-tema.webp" target="_blank" rel="noopener"><img src="assets/bancada/tela-mais-tema.webp" width="540" height="1169" loading="lazy" data-i18n-alt="b.s5" alt="Tela Mais, com a escolha de tema automático, claro ou escuro"></a></div>
+        <div class="tags"><span class="tag">Capacitor 8</span><span class="tag">HTML</span><span class="tag">JavaScript</span><span class="tag">Material 3</span><span class="tag">Android</span></div>
+        <p class="note" data-i18n="b.note">Protótipo: o APK de teste funciona, mas o app ainda não está na Play Store e não tem testes automatizados. O conteúdo das fichas ainda vai passar por revisão técnica.</p>
+        <div class="plinks"><a class="btn ghost" href="diagnosticos/" target="_blank" rel="noopener" data-i18n="b.cta">Ver a versão web (visual anterior) →</a></div>
       </div>
     </article>
     </div>
@@ -548,7 +557,7 @@ const I18N = { en:{
  "c2.status":"v1.0 · CLOSED TESTING ON GOOGLE PLAY","c2.desc":"An Android notes and study app built as an infinite looping notebook: your notes sit on a continuous wheel you spin with your finger, with inertia and haptics. Study cards come back at the right time through spaced repetition. Its tagline: \"notes and cards that come back to you\". (The name means “Spool”.)","c2.qa":"Built in 21 milestones, each with acceptance criteria and an on-device test script, with AI as a pair programmer. 466 unit tests and 14 end-to-end Maestro flows that use test data and a simulated clock present only in the development build.",
  "c2.f1":"Looping notebook with inertia, haptics and a 3D drum effect","c2.f2":"Front/back study cards with spaced repetition","c2.f3":"Imports Anki decks, PDFs and pasted lists","c2.f4":"Multiple wheels per subject, light Markdown, #tags and search","c2.f5":"Today screen, daily reminder, widget and read-aloud","c2.f6":"Works offline, with full backup","c2.t1":"4 languages",
  "p.f1":"Multiple lists by store section, with suggestions","p.f2":"Price per store and store comparison","p.f3":"History, reports and a budget with alerts","p.f4":"List templates and aisle order","p.f5":"Voice input, widget and lists pasted from other apps","p.f6":"Backup and restore, light and dark themes","p.t3":"6 languages",
- "d.status":"LIVE · WEB APP (IN PORTUGUESE)","d.desc":"A reference manual for computer repair, built as a web app for my own bench work and for study. Each fault becomes a sheet: what you observe, why it happens, the causes from most to least common, and a flowchart of tests from the simplest to the most involved.","d.qa":"It applies QA thinking to repair: start from the symptom, list hypotheses, test from cheapest to most expensive and only conclude after verifying. 190 sheets, 87 on hardware and 103 on software.","d.f1":"Sheets with a test flowchart and progress saved in the browser","d.f2":"Quick-test table for the most common faults","d.f3":"Preventive maintenance checklist, from intake to handover","d.f4":"Compatibility guide: socket, chipset, memory and power","d.f5":"Error codes, Windows cleanup, tuning and post-install steps","d.f6":"Screenshot-ready sheet summary and tap-to-read glossary","d.cta":"Open the app →",
+ "b.status":"ANDROID PROTOTYPE · TEST APK","b.desc":"An Android reference app for computer repair technicians, in Portuguese. It has 190 diagnostic sheets for hardware and software, each with symptoms, causes ranked by how often they happen, 7 tests in order, warnings and tools. It also has quick tests, Windows error codes and a glossary, and all of the content works offline, inside the app.","b.qa":"I tried three design directions: Oficina, dark and industrial; Laudo, light and clinical; and Placa, in Material You. The final version uses the Oficina identity (graphite with multimeter yellow), the bottom navigation from Placa and a light theme based on Laudo. The choices came from how the app is used: one-handed use at the bench, quick reading in any light, the current job always in view and a summary that looks professional to the customer.","b.f1":"Jobs with customer, device, up to 6 photos, checked tests and conclusion","b.f2":"Sheet summary as an image to send to the customer on WhatsApp","b.f3":"Favorite sheets and a plain-text job report","b.f4":"Automatic, light or dark theme","b.f5":"A \"New job\" button that shrinks as you scroll","b.f6":"Adaptive Pulso icon with a monochrome version for Android 13+","b.note":"Prototype: the test APK works, but the app is not on the Play Store yet and has no automated tests. The sheet content has not had a technical review yet.","b.cta":"See the web version (earlier design) →","b.icon":"Bancada's Pulso icon: a grey chip with a yellow diagnostic line on a graphite background","b.cover":"Four Bancada screens side by side: home in light theme, home in dark theme, a sheet in light theme and the sheet's tests in dark theme","b.s1":"Bancada home screen in light theme, with symptom search, the current job and shortcuts","b.s2":"Bancada home screen in dark theme, with the New job button","b.s3":"Sheet 001, computer does not power on and shows no sign of life, with symptoms in light theme","b.s4":"Sheet 001 in dark theme, with causes ranked by frequency and tests in order","b.s5":"More screen, with the automatic, light or dark theme choice",
  "p.bluysh":"Escalada, Mercado na Memória and Carretel are published on Google Play by <a href=\"https://bluyshcorp-hub.github.io\" target=\"_blank\" rel=\"noopener\">BluYsh</a>, my developer account. They are in closed testing; if you'd like to try them, <a href=\"https://groups.google.com/g/testadores-bluysh\" target=\"_blank\" rel=\"noopener\">join the testers group</a>.",
  "foot":"Built with HTML and CSS, tested before shipping."
 }};
@@ -556,6 +565,8 @@ const I18N = { en:{
 const PT = {};
 document.querySelectorAll('[data-i18n]').forEach(el=>PT[el.dataset.i18n]=el.textContent);
 const PTH = {};
+const PTA = {};
+document.querySelectorAll('[data-i18n-alt]').forEach(el=>PTA[el.dataset.i18nAlt]=el.alt);
 document.querySelectorAll('[data-i18n-html]').forEach(el=>PTH[el.dataset.i18nHtml]=el.innerHTML);
 
 function renderGames(lang){
@@ -580,6 +591,7 @@ function renderGames(lang){
 
 function setLang(lang){
   document.documentElement.lang = lang==='en'?'en':'pt-BR';
+  document.querySelectorAll('[data-i18n-alt]').forEach(el=>{const k=el.dataset.i18nAlt; el.alt = lang==='en' ? (I18N.en[k]??PTA[k]) : PTA[k];});
   document.querySelectorAll('[data-i18n-html]').forEach(el=>{const k=el.dataset.i18nHtml; el.innerHTML = lang==='en' ? (I18N.en[k]??PTH[k]) : PTH[k];});
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     const k=el.dataset.i18n; el.textContent = lang==='en' ? (I18N.en[k]??PT[k]) : PT[k];
