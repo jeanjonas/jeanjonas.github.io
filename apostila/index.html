@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2127" id="tc">
+<script>try{var t=localStorage.getItem("bancada-tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}catch(e){}</script>
+<title>Bancada – apostila de diagnósticos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: manual de bancada didático: explica o porquê, depois o como
+   IDEA: ficha de serviço plastificada, com fluxograma e glossário na margem
+   PICTURE: ilustração vetorial do componente + fluxograma dos testes + barras de causas
+   COLOUR and TYPE: grafite + amarelo de multímetro; laranja = hardware, azul = software; Barlow Condensed/Barlow
+   LAYOUT: abas no topo; índice à esquerda e ficha à direita; no celular tudo empilhado */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ec,#121417);--card:light-dark(#fff,#1b1e23);--ink:light-dark(#15181d,#e9ebee);--mute:light-dark(#5a616b,#a3aab4);--line:light-dark(#d7dbd4,#2c3139);--top:#1d2127;--yel:#f2b705;--hw:#d9480f;--sw:#1c6fd1;--ok:#2b8a3e;--warn:#c92a2a;--soft:light-dark(#f6f7f4,#22262c);--tint:light-dark(#fff8e1,#2a2412)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+[hidden]{display:none!important}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--top);color:#fff;padding:18px max(4vw,16px) 0;border-bottom:4px solid var(--yel)}
+.top-in{max-width:1280px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,40px)}
+.top p{margin:4px 0 0;color:#c4c9d0;font-size:15px}
+.tabs{max-width:1280px;margin:14px auto 0;display:flex;flex-wrap:wrap;gap:4px}
+@media(max-width:700px){.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}}
+.tabs a{flex:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:8px 8px 0 0;color:#c4c9d0;text-decoration:none;font-weight:600;background:#262b32}
+.tabs a[aria-current=page]{background:var(--yel);color:#15181d}
+.wrapp{max-width:1280px;margin:auto;padding:20px max(4vw,16px) 56px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.phead{padding:24px;background:var(--soft);border-bottom:1px solid var(--line)}
+.phead h2{font-size:clamp(28px,3.4vw,40px)}
+.phead p{margin:8px 0 0;color:var(--mute);max-width:75ch}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+a.btn{color:inherit;text-decoration:none}
+.btn.pri{background:var(--yel);border-color:var(--yel);color:#15181d}
+.tag{display:inline-block;font:700 13px "Barlow Condensed";letter-spacing:.02em;padding:2px 8px;border-radius:4px;color:#fff;vertical-align:middle}
+.tag.HW{background:var(--hw)}.tag.SW{background:var(--sw)}
+.gl{all:unset;cursor:help;border-bottom:2px dotted var(--sw);color:inherit}
+.gl:hover,.gl:focus-visible{background:light-dark(#e7f0fc,#1b2a3d)}
+</style>
+<header class="abar">
+  <div class="abar-in">
+    <button class="ib" id="back" aria-label="Voltar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 id="ttl"><span>Bancada</span></h1>
+    <a class="ib" href="#sumario" aria-label="Buscar na apostila"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></a>
+    <button class="ib" id="tema" aria-label="Trocar tema"></button>
+  </div>
+</header>
+<nav class="bnav" aria-label="Navegação principal">
+  <a href="#inicio" data-n="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Início</a>
+  <a href="#diagnosticos" data-n="d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Fichas</a>
+  <a href="#sumario" data-n="s"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11"/></svg>Sumário</a>
+  <a href="#quiz" data-n="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.2v.3"/></svg>Quiz</a>
+  <a href="#glossario" data-n="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h10"/></svg>Glossário</a>
+</nav>
+<nav class="tabs" aria-label="Seções">
+    <a href="#inicio" data-v="i">Início</a><a href="#diagnosticos" data-v="d">Diagnósticos</a><a href="#testes" data-v="t">Testes rápidos</a><a href="#preventiva" data-v="p">Manutenção preventiva</a><a href="#compatibilidade" data-v="c">Compatibilidade</a><a href="#ferramentas" data-v="f">Ferramentas</a><a href="#limpeza" data-v="l">Limpeza do Windows</a><a href="#otimizacao" data-v="o">Otimização</a><a href="#codigos" data-v="k">Códigos de erro</a><a href="#posformatacao" data-v="x">Pós-formatação</a><a href="#glossario" data-v="g">Glossário</a>
+  </nav>
+
+<!-- INÍCIO -->
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0}
+.hero-t{padding:28px}
+.hero-t h2{font-size:clamp(30px,3.6vw,46px)}
+.hero-t p{color:var(--mute);margin:10px 0 0;max-width:60ch}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:24px;background:linear-gradient(160deg,#20456b,#16304d);color:#fff;align-content:center}
+.flow div{position:relative;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:12px 10px}
+.flow b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--yel);color:#15181d;font:700 17px "Barlow Condensed";margin-bottom:8px}
+.flow strong{display:block;font:700 18px "Barlow Condensed"}
+.flow span{font-size:13px;color:#cfdbe8;line-height:1.35;display:block;margin-top:4px}
+.flow div:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:14px;color:var(--yel);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));border-top:1px solid var(--line)}
+.stat{padding:22px 24px;border-bottom:1px solid var(--line)}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat h3{font-size:22px;margin-bottom:4px}
+.stat p.s{margin:0 0 12px;color:var(--mute);font-size:14px}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em;gap:6px 10px;align-items:center;font-size:14px}
+.hb .tr{height:14px;background:var(--soft);border-radius:99px;overflow:hidden}
+.hb .tr i{display:block;height:100%;border-radius:99px}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.split{display:flex;height:34px;border-radius:8px;overflow:hidden;font:700 15px "Barlow Condensed";color:#fff}
+.split div{display:flex;align-items:center;padding:0 10px;white-space:nowrap}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px;padding:24px}
+.cats a{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;background:var(--card)}
+.cats a:hover{border-color:var(--yel)}
+.cats .ic{width:64px;height:48px;border-radius:8px;background:#1b3550;display:grid;place-items:center}
+.cats .ic svg{width:60px;height:42px}
+.cats strong{display:block;font:700 18px "Barlow Condensed";line-height:1.1}
+.cats small{color:var(--mute)}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;padding:0 24px 24px}
+.howto div{background:var(--soft);border-radius:10px;padding:14px 16px}
+.howto h4{font-size:19px;margin-bottom:4px}
+.howto p{margin:0;font-size:15px;color:var(--mute)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow div:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-16px}.stat+.stat{border-left:0}}
+</style>
+<section class="wrapp" id="vI">
+  <div class="panel">
+    <div class="hero">
+      <div class="hero-t">
+        <h2>Comece pelo teste certo, antes de abrir a peça errada.</h2>
+        <p>Cada ficha segue o mesmo método de bancada: você parte do que observa, entende por que acontece, conhece as causas mais prováveis e testa da mais simples para a mais complexa. Termos técnicos sublinhados abrem uma explicação ao toque.</p>
+        <p style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="#diagnosticos" style="text-decoration:none">Abrir os diagnósticos</a><a class="btn" href="#testes" style="text-decoration:none">Testes rápidos</a></p>
+      </div>
+      <div class="flow" aria-label="Método de diagnóstico">
+        <div><b>1</b><strong>Sintoma</strong><span>O que você vê, ouve ou mede.</span></div>
+        <div><b>2</b><strong>Entender</strong><span>Como a peça funciona e por que falha.</span></div>
+        <div><b>3</b><strong>Causas</strong><span>Da mais comum à mais rara.</span></div>
+        <div><b>4</b><strong>Testes</strong><span>Do simples ao complexo, um por vez.</span></div>
+        <div><b>5</b><strong>Concluir</strong><span>Verificar antes de trocar peça.</span></div>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="phead" style="border-top:1px solid var(--line)"><h2 style="font-size:28px">Categorias</h2><p>Toque em uma categoria para ver só as fichas dela.</p></div>
+    <div class="cats" id="cats"></div>
+    <div class="phead" style="border-top:1px solid var(--line);border-bottom:0"><h2 style="font-size:28px">Como ler uma ficha</h2></div>
+    <div class="howto">
+      <div><h4>Entenda o problema</h4><p>Explica o funcionamento por trás do defeito. Ler isso uma vez faz os testes deixarem de ser receita e virarem raciocínio.</p></div>
+      <div><h4>Possíveis causas</h4><p>A barra mostra a frequência relativa típica em bancada. Comece mentalmente pela causa mais comum, mas teste na ordem indicada.</p></div>
+      <div><h4>Fluxograma de testes</h4><p>Siga de cima para baixo. A seta lateral diz o que concluir se o teste resolver ou indicar algo; se não, desça para o próximo.</p></div>
+      <div><h4>Ferramentas</h4><p>Lista o que separar antes de começar. Toque em cada uma para saber para que serve.</p></div>
+      <div><h4>Resumo em imagem</h4><p>Gera uma imagem com o essencial da ficha, pronta para compartilhar no WhatsApp.</p></div>
+      <div><h4>Progresso</h4><p>Marque os testes feitos. O progresso fica salvo no aparelho, ficha por ficha.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DIAGNÓSTICOS -->
+<style>
+.dwrap{max-width:1280px;margin:auto;padding:20px max(4vw,16px) 56px;display:grid;grid-template-columns:310px minmax(0,1fr);gap:20px;align-items:start}
+.tools{display:grid;gap:8px;padding:10px;border-bottom:1px solid var(--line)}
+.tools input,.tools select{width:100%;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{height:40px;border:0;background:var(--soft);cursor:pointer;font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--yel);color:#15181d}
+.idx{background:var(--card);border:1px solid var(--line);border-radius:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
+.idxl{overflow:auto;padding:6px}
+.idx a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;padding:9px 10px;border-radius:8px;color:inherit;text-decoration:none;align-items:start}
+.idx a:hover{background:var(--soft)}
+.idx a[aria-current=true]{background:var(--soft);box-shadow:inset 3px 0 0 var(--yel)}
+.idx .n{font:700 17px "Barlow Condensed";color:var(--mute)}
+.idx .t{font-weight:600;font-size:15px;line-height:1.25}
+.idx h4{margin:12px 10px 4px;font-size:17px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:4px}
+.idx .cnt{font-size:13px;color:var(--mute)}
+.idx .empty{padding:16px;color:var(--mute);font-size:15px}
+@media(max-width:900px){.dwrap{grid-template-columns:1fr}.idx{position:static;max-height:52vh}}
+</style>
+<div class="dwrap" id="vD" hidden>
+  <aside class="idx">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Buscar sintoma, peça, erro…" aria-label="Buscar diagnóstico">
+      <select id="cat" aria-label="Filtrar categoria"><option value="">Todas as categorias</option></select>
+      <div class="seg" role="group" aria-label="Filtrar tipo"><button data-f="all" aria-pressed="true">Todos</button><button data-f="HW" aria-pressed="false">Hardware</button><button data-f="SW" aria-pressed="false">Software</button></div>
+      <div class="cnt" id="cnt">Carregando…</div>
+    </div>
+    <nav class="idxl" id="idx" aria-label="Índice de diagnósticos"></nav>
+  </aside>
+  <style>
+  .sheet{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);background:var(--soft);border-bottom:1px solid var(--line)}
+  .head-t{padding:24px 24px 20px;display:flex;flex-direction:column;gap:12px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:600;font-size:14px;color:var(--mute)}
+  .head h2{font-size:clamp(30px,3.4vw,42px)}
+  .head .sub{margin:0;color:var(--mute)}
+  .facts{display:flex;flex-wrap:wrap;gap:8px}
+  .fact{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px;font-size:14px}
+  .fact b{font-weight:700}
+  .pips{display:inline-flex;gap:3px}.pips i{width:9px;height:9px;border-radius:50%;background:var(--line)}.pips i.on{background:var(--hw)}
+  .art{display:grid;place-items:center;padding:16px;background:linear-gradient(160deg,#20456b,#16304d);min-height:230px}
+  .art svg{width:100%;max-width:330px;height:auto}
+  .sec{padding:22px 24px;border-bottom:1px solid var(--line)}
+  .sec h3{font-size:25px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+  .sec h3 i{font-style:normal;background:var(--top);color:var(--yel);font-size:15px;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;flex:none}
+  .sec .lead{margin:-4px 0 12px;color:var(--mute);font-size:14px}
+  .ex{background:var(--tint);border-left:4px solid var(--yel);border-radius:0 10px 10px 0;padding:14px 18px;font-size:17px;line-height:1.65;max-width:80ch}
+  .sym{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+  .sym li{background:var(--soft);border-radius:8px;padding:10px 12px;font-weight:500;display:flex;gap:10px}
+  .sym li::before{content:"";flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:var(--sw)}
+  .cz{display:grid;gap:10px}
+  .czr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:6px 16px;align-items:center}
+  .czr .tr{height:22px;background:var(--soft);border-radius:6px;overflow:hidden;position:relative}
+  .czr .tr i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+  .czr .tr span{position:relative;z-index:1;font:700 13px "Barlow Condensed";padding:0 8px;line-height:22px;color:#15181d}
+  .czr.m{font-weight:700}
+  .fm i{background:var(--yel)}.fc i{background:#8fb8ea}.fn i{background:light-dark(#cfd4cc,#3a4049)}
+  .fc span,.fn span{color:light-dark(#15181d,#e9ebee)!important}
+  .prog{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-size:14px;color:var(--mute)}
+  .bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar span{display:block;height:100%;background:var(--ok);transition:width .3s}
+  .fl{list-style:none;margin:0;padding:0}
+  .fl li{display:grid;grid-template-columns:40px minmax(0,1.25fr) minmax(0,1fr);gap:0 14px;position:relative}
+  .fl .nd{display:flex;flex-direction:column;align-items:center}
+  .fl .nd label{width:40px;height:40px;border-radius:50%;background:var(--sw);color:#fff;display:grid;place-items:center;font:700 19px "Barlow Condensed";cursor:pointer;position:relative;z-index:1;border:3px solid var(--card)}
+  .fl .nd input{position:absolute;opacity:0;width:40px;height:40px;margin:0;cursor:pointer}
+  .fl li.done .nd label{background:var(--ok)}
+  .fl .nd::after{content:"";flex:1;width:3px;background:var(--line);min-height:18px}
+  .fl li:last-child .nd::after{display:none}
+  .fl .q{padding:8px 0 18px;font-weight:600}
+  .fl .q small{display:block;font-weight:500;color:var(--mute);font-size:13px;margin-top:4px}
+  .fl li.done .q{color:var(--mute)}
+  .fl .r{align-self:start;margin-top:6px;display:flex;gap:8px;align-items:flex-start;background:var(--soft);border:1px dashed var(--line);border-radius:8px;padding:8px 10px;font-size:15px}
+  .fl .r::before{content:"→";font-weight:700;color:var(--hw)}
+  .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .two .sec+.sec{border-left:1px solid var(--line)}
+  .chk,.obs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .chk li{display:flex;gap:10px}.chk li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:5px;background:var(--ok);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+  .obs li{display:flex;gap:10px;border:1px solid var(--warn);border-radius:8px;padding:10px;background:light-dark(#fff5f5,#2a1a1c)}
+  .obs li::before{content:"!";flex:none;width:22px;height:22px;border-radius:50%;background:var(--warn);color:#fff;display:grid;place-items:center;font-weight:700}
+  .tools2{display:flex;flex-wrap:wrap;gap:8px}
+  .tool{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;background:var(--soft);cursor:pointer;font-weight:600;font-size:15px}
+  .tool svg{width:18px;height:18px;flex:none}
+  .nav{display:flex;justify-content:space-between;gap:8px;padding:16px 24px;background:var(--soft)}
+  .nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600;background:var(--card)}
+  .note{font-size:13px;color:var(--mute);margin:12px 4px 0}
+  @media(max-width:700px){.head{grid-template-columns:1fr}.art{min-height:180px;order:-1}.two{grid-template-columns:1fr}.two .sec+.sec{border-left:0;border-top:1px solid var(--line)}.sec,.head-t{padding:16px}
+  .czr{grid-template-columns:1fr}.fl li{grid-template-columns:40px minmax(0,1fr)}.fl .r{grid-column:2;margin:-10px 0 16px}.ex{font-size:16px}}
+  </style>
+  <section>
+    <article class="sheet" id="sheet" aria-live="polite"></article>
+    <p class="note">Material de consulta. Siga as normas de segurança elétrica e faça backup antes de qualquer reparo que envolva dados. A frequência das causas é uma estimativa típica de bancada, não uma estatística medida.</p>
+  </section>
+</div>
+
+<!-- TESTES RÁPIDOS -->
+<style>
+.qt{width:100%;border-collapse:collapse;font-size:15px}
+.qt th{text-align:left;font:700 16px "Barlow Condensed";background:var(--top);color:#fff;padding:10px 12px}
+.qt td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.qt tr:nth-child(even) td{background:var(--soft)}
+.qt td:first-child{font-weight:600}
+.qt td b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--sw);color:#fff;font-size:12px;margin-inline-end:6px}
+.qt a{color:var(--sw);font-weight:600;white-space:nowrap}
+@media(max-width:700px){.phead{padding:16px}.qt thead{display:none}.qt tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.qt td{border:0;padding:3px 0;background:none!important}.qt td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}.qt tr:nth-child(even){background:var(--soft)}}
+</style>
+<section class="wrapp" id="vT" hidden>
+  <div class="panel">
+    <div class="phead"><h2>Tabela de testes rápidos</h2><p>Os três primeiros testes para os defeitos mais comuns, na ordem em que vale começar. Eles eliminam as causas baratas e frequentes antes das caras e raras. Para o passo a passo completo e a explicação, abra a ficha.</p></div>
+    <div class="scroll"><table class="qt"><thead><tr><th>Defeito</th><th>1º teste</th><th>2º teste</th><th>3º teste</th><th>Ficha</th></tr></thead><tbody id="qtb"></tbody></table></div>
+  </div>
+</section>
+
+<!-- PREVENTIVA -->
+<style>
+.pv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.grp{padding:20px 24px;border-bottom:1px solid var(--line)}
+.grp h3{font-size:22px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.grp h3 small{font:500 14px Barlow;color:var(--mute)}
+.grp label{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:8px 6px;border-radius:8px;cursor:pointer}
+.grp label:hover{background:var(--soft)}
+.grp input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--ok)}
+.grp input:checked+span{color:var(--mute);text-decoration:line-through}
+.phx{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.pbar{display:flex;align-items:center;gap:12px;min-width:min(100%,360px)}
+.msg{font-size:14px;color:var(--ok);min-height:20px;margin-top:6px}
+</style>
+<section class="wrapp" id="vP" hidden>
+  <div class="panel">
+    <div class="phead phx"><div><h2>Checklist de manutenção preventiva</h2><p>Do recebimento à entrega. A ordem protege você e o cliente: registrar antes de mexer, limpar antes de medir, testar antes de entregar. O progresso fica salvo no aparelho.</p></div>
+      <div><div class="pbar"><div class="bar"><span id="ppb"></span></div><span id="ppt"></span></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn pri" id="pcopy">Copiar resumo</button><button class="btn" id="preset">Novo atendimento</button></div><div class="msg" id="pmsg" aria-live="polite"></div></div></div>
+    <div class="pv" id="pvl"></div>
+  </div>
+</section>
+
+
+<!-- COMPATIBILIDADE -->
+<style>
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0;border-bottom:1px solid var(--line)}
+.cmpf{padding:24px;display:grid;gap:14px;align-content:start}
+.cmpf label{display:grid;gap:6px;font-weight:600}
+.cmpf select{height:46px;border-radius:8px;border:1px solid var(--line);background:var(--soft);padding:0 10px;font-size:16px}
+.res{padding:24px;background:var(--soft);display:grid;gap:12px;align-content:start}
+.verd{display:flex;gap:14px;align-items:center;border-radius:12px;padding:16px;font:700 26px "Barlow Condensed";color:#fff}
+.verd.ok{background:var(--ok)}.verd.bios{background:#b7791f}.verd.no{background:var(--warn)}.verd.parcial{background:#b7791f}.verd.futuro{background:var(--sw)}
+.verd span{font-size:34px;line-height:1}
+.res p{margin:0}
+.rrow{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rrow b{color:var(--mute);font-weight:600}
+.plat{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;padding:20px 24px}
+.plat div{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.plat h4{font-size:20px}
+.plat .bd{display:inline-block;font:700 12px Barlow;border-radius:99px;padding:2px 8px;margin:4px 4px 6px 0;background:var(--soft)}
+.plat p{margin:0;font-size:14px;color:var(--mute)}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;padding:20px 24px 24px}
+.learn section{background:var(--soft);border-radius:12px;padding:16px}
+.learn h4{font-size:21px;margin-bottom:6px}
+.learn p,.learn li{font-size:15px}
+.learn ul{margin:6px 0 0;padding-left:18px}
+.dd{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.dd th,.dd td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.dd td+td,.dd th+th{text-align:right}
+.ramfig{display:block;width:100%;height:auto;margin-top:8px}
+@media(max-width:800px){.cmp{grid-template-columns:1fr}.cmpf,.res,.plat,.learn{padding:16px}}
+</style>
+<section class="wrapp" id="vC" hidden>
+  <div class="panel">
+    <div class="phead"><h2>Guia de compatibilidade</h2><p>Antes de um upgrade ou montagem, quatro perguntas evitam a compra errada: o processador cabe no soquete? A placa (chipset e BIOS) o reconhece? A memória é da geração certa? A fonte e o cooler aguentam? Use o verificador e depois leia os fundamentos abaixo.</p></div>
+    <div class="cmp">
+      <div class="cmpf">
+        <label>Plataforma (soquete)<select id="cPl"></select></label>
+        <label>Processador<select id="cCpu"></select></label>
+        <label>Placa-mãe (chipset)<select id="cCh"></select></label>
+        <label>Memória<select id="cRam"><option value="DDR4">DDR4</option><option value="DDR5">DDR5</option></select></label>
+      </div>
+      <div class="res" id="cRes" aria-live="polite"></div>
+    </div>
+    <div class="phead" style="border-bottom:0"><h2 style="font-size:28px">Plataformas atuais e recentes</h2><p>Resumo de soquetes de desktop que mais chegam à bancada. Informações conferidas em dezembro de 2026.</p></div>
+    <div class="plat" id="cPlat"></div>
+    <div class="phead" style="border-top:1px solid var(--line);border-bottom:0"><h2 style="font-size:28px">Fundamentos</h2></div>
+    <div class="learn">
+      <section><h4>1. Soquete: o encaixe físico</h4><p>O soquete define o formato e a quantidade de contatos. Processador de um soquete nunca entra em outro. Mas caber no soquete não basta: o chipset e a BIOS precisam conhecer o processador.</p><ul><li>Intel e AMD AM5 usam LGA: os pinos ficam na placa.</li><li>AMD AM4 e anteriores usam PGA: os pinos ficam no processador.</li></ul></section>
+      <section><h4>2. Chipset e BIOS: o reconhecimento</h4><p>Dentro do mesmo soquete, nem todo chipset aceita toda geração. E mesmo quando aceita, a placa pode ter saído de fábrica com uma BIOS anterior ao processador. Nesse caso a placa não dá vídeo até ser atualizada, de preferência com o recurso Flashback, que dispensa processador instalado.</p></section>
+      <section><h4>3. Memória: geração e formato</h4><p>Cada geração tem o chanfro (o corte no contato) em posição diferente, então o pente errado não entra. A placa aceita só uma geração, mesmo que o processador suporte duas (caso do LGA1700).</p>
+        <svg class="ramfig" viewBox="0 0 360 120" role="img" aria-label="Posição do chanfro em DDR4 e DDR5"><rect x="10" y="10" width="340" height="40" rx="4" fill="#2b8a3e"/><rect x="10" y="44" width="340" height="8" fill="#f2b705"/><rect x="176" y="40" width="8" height="14" fill="var(--soft)"/><text x="16" y="32" fill="#fff" font-size="14" font-family="Barlow">DDR4: chanfro mais perto do centro</text><rect x="10" y="66" width="340" height="40" rx="4" fill="#1c6fd1"/><rect x="10" y="100" width="340" height="8" fill="#f2b705"/><rect x="196" y="96" width="8" height="14" fill="var(--soft)"/><text x="16" y="88" fill="#fff" font-size="14" font-family="Barlow">DDR5: chanfro deslocado, PMIC no pente</text></svg>
+        <table class="dd"><thead><tr><th>Geração</th><th>Tensão</th><th>Pinos (desktop)</th></tr></thead><tbody><tr><td>DDR3</td><td>1,5 V</td><td>240</td></tr><tr><td>DDR4</td><td>1,2 V</td><td>288</td></tr><tr><td>DDR5</td><td>1,1 V</td><td>288</td></tr></tbody></table>
+        <p style="margin-top:8px">Desktop usa DIMM; notebook e mini PC usam SO-DIMM, mais curto. Não são intercambiáveis.</p></section>
+      <section><h4>4. Armazenamento M.2</h4><p>O slot M.2 pode aceitar NVMe, SATA ou ambos, e tem um tamanho máximo (2230, 2242, 2280). Usar certos slots pode desligar portas SATA. Sempre confira a tabela de compartilhamento no manual.</p><ul><li>NVMe PCIe 3.0: até ~3.500 MB/s</li><li>NVMe PCIe 4.0: até ~7.000 MB/s</li><li>NVMe PCIe 5.0: acima de 10.000 MB/s</li><li>M.2 SATA: ~550 MB/s, igual ao SATA comum</li></ul></section>
+      <section><h4>5. Placa de vídeo</h4><p>O PCIe é retrocompatível: uma placa PCIe 4.0 funciona num slot 3.0, com pequena perda. O que costuma impedir é físico ou elétrico:</p><ul><li>Comprimento e espessura no gabinete</li><li>Conectores de energia (8 pinos ou 12V-2x6)</li><li>Potência e qualidade da fonte</li><li>Processador muito fraco, gerando gargalo</li></ul></section>
+      <section><h4>6. Energia e refrigeração</h4><p>Processadores de alto consumo exigem placa com VRM robusto, conector EPS de 8 pinos (às vezes 8+4) e cooler adequado ao TDP. Coolers precisam do suporte (bracket) do soquete: AM4 e AM5 compartilham a maioria dos suportes; LGA1700 e LGA1851 também são compatíveis entre si.</p></section>
+    </div>
+  </div>
+</section>
+
+<!-- FERRAMENTAS -->
+<style>
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;padding:20px 24px 24px}
+.fcard{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px;align-content:start}
+.fcard h4{font-size:21px;display:flex;gap:8px;align-items:center}
+.fcard h4 svg{width:22px;height:22px;flex:none;color:var(--hw)}
+.fcard .bds{display:flex;flex-wrap:wrap;gap:6px}
+.fcard .bd{font:700 12px Barlow;border-radius:99px;padding:2px 8px;background:var(--soft)}
+.fcard .bd.Essencial{background:var(--yel);color:#15181d}
+.fcard p{margin:0;font-size:15px}
+.fcard .tip{background:var(--tint);border-radius:8px;padding:8px 10px;font-size:14px}
+.fcard details summary{cursor:pointer;color:var(--sw);font-weight:600;font-size:14px;min-height:32px;display:flex;align-items:center}
+.fcard details a{display:block;font-size:14px;color:inherit;padding:3px 0}
+.fseg{display:flex;flex-wrap:wrap;gap:8px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.fseg button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.fseg button[aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--top)}
+</style>
+<section class="wrapp" id="vF" hidden>
+  <div class="panel">
+    <div class="phead"><h2>Ferramentas essenciais</h2><p>O que montar na bancada, em ordem de prioridade. Cada cartão explica para que serve, traz uma dica de uso e mostra em quais fichas a ferramenta aparece. Comece pelas essenciais: elas cobrem a grande maioria dos diagnósticos.</p></div>
+    <div class="fseg" id="fseg"><button data-p="" aria-pressed="true">Todas</button><button data-p="Essencial" aria-pressed="false">Essenciais</button><button data-p="Recomendada" aria-pressed="false">Recomendadas</button><button data-p="Avançada" aria-pressed="false">Avançadas</button><button data-p="Física" aria-pressed="false">Físicas</button><button data-p="Software" aria-pressed="false">Software</button></div>
+    <div class="fgrid" id="fgrid"></div>
+  </div>
+</section>
+
+
+<!-- LIMPEZA -->
+<style>
+.lw-intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.lw-intro>div{padding:24px}
+.lw-intro>div+div{border-left:1px solid var(--line)}
+.lw-intro h3,.lw h3{font-size:24px;margin-bottom:8px}
+.gold{background:var(--tint);border-left:4px solid var(--yel);border-radius:0 10px 10px 0;padding:12px 16px;margin-top:12px}
+.risk{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px 12px;align-items:center;font-size:14px}
+.risk .tr{height:18px;background:var(--soft);border-radius:6px;overflow:hidden}
+.risk .tr i{display:block;height:100%;border-radius:6px}
+.lw{padding:22px 24px;border-bottom:1px solid var(--line)}
+.lw .lead{color:var(--mute);margin:-2px 0 14px;max-width:80ch}
+.steps6{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.steps6 li{counter-increment:s;background:var(--soft);border-radius:10px;padding:12px 14px 12px 52px;position:relative;font-size:15px}
+.steps6 li::before{content:counter(s);position:absolute;left:12px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--sw);color:#fff;display:grid;place-items:center;font:700 17px "Barlow Condensed"}
+.steps6 b{display:block;font-size:16px}
+.gen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.apg h4{font-size:19px;margin:12px 0 6px;display:flex;gap:8px;align-items:center}
+.apg h4 .pill{font:700 12px Barlow;border-radius:99px;padding:2px 8px;color:#fff}
+.pill.s{background:var(--ok)}.pill.a{background:#b7791f}.pill.t{background:var(--sw)}
+.apg label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;padding:6px;border-radius:8px;cursor:pointer;font-size:15px}
+.apg label:hover{background:var(--soft)}
+.apg input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--sw)}
+.apg small{display:block;color:var(--mute);font-size:13px}
+.apg .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.out{position:sticky;top:12px;align-self:start;display:grid;gap:10px}
+.out fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0}
+.out legend{font-weight:700;padding:0 4px}
+.out fieldset label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:15px;cursor:pointer}
+.out fieldset input{margin-top:4px;accent-color:var(--sw)}
+pre.code{margin:0;background:#15181d;color:#e9ebee;border-radius:10px;padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow:auto;max-height:420px;white-space:pre}
+.cmds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.cmd{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px;align-content:start}
+.cmd h4{font-size:20px}
+.cmd p{margin:0;font-size:15px}
+.cmd .meta2{display:flex;flex-wrap:wrap;gap:6px}
+.cmd .bd{font:700 12px Barlow;border-radius:99px;padding:2px 8px;background:var(--soft)}
+.bd.r0{background:#d3f0da;color:#14532d}.bd.r1{background:#fdecc8;color:#7a4b00}.bd.r2{background:#fbd5d5;color:#7f1d1d}
+.cmd pre.code{max-height:none;white-space:pre-wrap;word-break:break-all}
+.cmd .undo{font-size:14px;background:var(--soft);border-radius:8px;padding:8px 10px}
+.cp{justify-self:start;min-height:36px}
+.keep{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+.keep div{border:1px solid var(--warn);background:light-dark(#fff5f5,#2a1a1c);border-radius:10px;padding:10px 12px;font-size:15px}
+.keep b{display:block}
+@media(max-width:900px){.lw-intro,.gen{grid-template-columns:1fr}.lw-intro>div+div{border-left:0;border-top:1px solid var(--line)}.out{position:static}.lw,.lw-intro>div{padding:16px}}
+</style>
+<section class="wrapp" id="vL" hidden>
+  <div class="panel">
+    <div class="phead"><h2>Limpeza do Windows pós-instalação</h2><p>Como remover os aplicativos pré-instalados que o cliente não usa (Office de teste, Widgets, jogos, apps de propaganda) sem quebrar o sistema. Tudo aqui é reversível se você seguir a ordem: ponto de restauração primeiro, remoção por partes, teste no final.</p></div>
+    <div class="lw-intro">
+      <div><h3>Entenda antes de remover</h3>
+        <p>O Windows instala dois tipos de aplicativo. Os <b>apps da Store (Appx)</b>, como Notícias, Clima e Paciência, são removidos com comandos do PowerShell. Os <b>programas tradicionais</b>, como o Microsoft 365 de teste que vem em PCs de fábrica, são removidos em Configurações > Aplicativos.</p>
+        <p>Há também uma diferença importante entre remover <b>do usuário</b> e remover <b>provisionado</b>. Removido só do usuário, o app volta quando alguém cria uma conta nova. Removido também como provisionado, ele deixa de ser instalado para contas futuras.</p>
+        <div class="gold"><b>Regra de ouro:</b> remova apenas o que você sabe o que é. Store, Instalador de Aplicativo (winget), Segurança do Windows e as bibliotecas de sistema nunca saem.</div></div>
+      <div><h3>Métodos por nível de risco</h3><p class="lead" style="margin:0 0 12px">Quanto mais à direita a barra, maior a chance de efeito colateral.</p>
+        <div class="risk">
+          <span>Configurações do Windows</span><span class="tr"><i style="width:12%;background:var(--ok)"></i></span>
+          <span>Política oficial (Enterprise/Education)</span><span class="tr"><i style="width:18%;background:var(--ok)"></i></span>
+          <span>Comandos selecionados</span><span class="tr"><i style="width:40%;background:#b7791f"></i></span>
+          <span>Ferramentas prontas (modo recomendado)</span><span class="tr"><i style="width:48%;background:#b7791f"></i></span>
+          <span>Ajustes “agressivos” das ferramentas</span><span class="tr"><i style="width:75%;background:var(--warn)"></i></span>
+          <span>Windows modificado (ISO alterada)</span><span class="tr"><i style="width:95%;background:var(--warn)"></i></span>
+        </div></div>
+    </div>
+    <div class="lw"><h3>Roteiro recomendado</h3>
+      <ol class="steps6">
+        <li><b>Atualize primeiro</b>Rode o Windows Update até não haver pendências. Atualizações reinstalam alguns apps, então é melhor limpar depois delas.</li>
+        <li><b>Crie um ponto de restauração</b>É a rede de segurança. O script gerado abaixo já tenta criar um.</li>
+        <li><b>Combine com o cliente</b>Pergunte se ele usa Office, Xbox, Teams ou OneDrive antes de remover.</li>
+        <li><b>Remova pelo nível mais baixo de risco</b>Configurações primeiro; depois o script com a seleção; ferramenta pronta só se necessário.</li>
+        <li><b>Desligue as sugestões</b>Sem isso, apps patrocinados voltam a aparecer sozinhos.</li>
+        <li><b>Teste e reinicie</b>Menu Iniciar, Store, Windows Update, impressão e Segurança do Windows funcionando.</li>
+      </ol></div>
+    <div class="lw"><h3>Gerador de script</h3><p class="lead">Marque o que deve sair e escolha o alcance. O script aparece ao lado, pronto para copiar e colar no PowerShell aberto como administrador. Leia o resultado antes de executar.</p>
+      <div class="gen">
+        <div class="apg" id="apg"></div>
+        <div class="out">
+          <fieldset><legend>Alcance</legend>
+            <label><input type="radio" name="sc" value="all" checked> <span>Todos os usuários e contas futuras <small>Remove também o pacote provisionado. Recomendado para PC recém-formatado.</small></span></label>
+            <label><input type="radio" name="sc" value="me"> <span>Somente o usuário atual <small>Mais conservador; o app volta em contas novas.</small></span></label>
+          </fieldset>
+          <fieldset><legend>Extras</legend>
+            <label><input type="checkbox" id="xRp" checked> <span>Criar ponto de restauração antes</span></label>
+            <label><input type="checkbox" id="xSg" checked> <span>Impedir a instalação automática de apps sugeridos (usuário atual)</span></label>
+            <label><input type="checkbox" id="xWd"> <span>Desativar Widgets por política (todos os usuários)</span></label>
+          </fieldset>
+          <pre class="code" id="scr" tabindex="0" aria-label="Script gerado"></pre>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="scp">Copiar script</button><span class="msg" id="smsg" aria-live="polite"></span></div>
+        </div>
+      </div></div>
+    <div class="lw"><h3>Nunca remova</h3><p class="lead">Estes componentes parecem dispensáveis, mas outras partes do Windows dependem deles.</p><div class="keep" id="keep"></div></div>
+    <div class="lw"><h3>Comandos úteis, explicados</h3><p class="lead">Cada comando traz o que faz, o nível de risco e como desfazer. Execute no PowerShell como administrador, um de cada vez.</p><div class="cmds" id="cmds"></div></div>
+    <div class="lw" style="border-bottom:0"><h3>Ferramentas prontas</h3><p class="lead">Úteis para padronizar atendimentos. Use sempre o modo recomendado/padrão e leia cada opção: as ferramentas aplicam dezenas de ajustes de uma vez.</p><div class="cmds" id="tools3"></div></div>
+  </div>
+</section>
+
+
+<!-- OTIMIZAÇÃO -->
+<style>
+.gg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.gg div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px;align-content:start}
+.gg h4{font-size:20px}
+.gg .gauge{height:12px;border-radius:99px;background:var(--soft);overflow:hidden}
+.gg .gauge i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ok),#f2b705 60%,var(--warn))}
+.gg p{margin:0;font-size:14px}
+.gg small{color:var(--mute);font-size:13px}
+.rot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.rot section{background:var(--soft);border-radius:12px;padding:14px 16px}
+.rot h4{font-size:21px;margin-bottom:8px}
+.rot ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+.rot a{color:var(--sw);font-weight:600}
+.myth{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+.myth div{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.myth .m{background:light-dark(#fff5f5,#2a1a1c);padding:10px 14px;font-weight:700;display:flex;gap:8px}
+.myth .m::before{content:"Mito";flex:none;font:700 12px Barlow;background:var(--warn);color:#fff;border-radius:99px;padding:2px 8px;height:fit-content;margin-top:2px}
+.myth .f{padding:10px 14px;font-size:15px;display:flex;gap:8px}
+.myth .f::before{content:"Fato";flex:none;font:700 12px Barlow;background:var(--ok);color:#fff;border-radius:99px;padding:2px 8px;height:fit-content;margin-top:2px}
+.read{display:grid;gap:6px;font-size:14px;margin:0;padding-left:18px}
+</style>
+<section class="wrapp" id="vO" hidden>
+  <div class="panel">
+    <div class="phead"><h2>Otimização do Windows</h2><p>Otimizar é encontrar o gargalo, o componente que chegou ao limite enquanto os outros esperam, e resolver a causa dele. Script nenhum compensa HD mecânico, pouca memória ou processador superaquecendo. Por isso esta aba começa pelo diagnóstico e só depois aplica ajustes, todos seguros e reversíveis.</p></div>
+    <div class="lw"><h3>1. Descubra o gargalo</h3><p class="lead">Abra o Gerenciador de Tarefas (Ctrl+Shift+Esc) > Desempenho e use o PC normalmente por alguns minutos. O componente que fica no limite é o gargalo.</p>
+      <div class="gg">
+        <div><h4>Processador</h4><span class="gauge"><i style="width:96%"></i></span><p>Perto de 100% com uso comum.</p><small>Procure o processo responsável antes de culpar o hardware. Ficha <a href="#d057">057</a>.</small></div>
+        <div><h4>Memória</h4><span class="gauge"><i style="width:90%"></i></span><p>Acima de ~85% o tempo todo.</p><small>O Windows passa a usar o disco como memória. Ficha <a href="#d099">099</a>.</small></div>
+        <div><h4>Disco</h4><span class="gauge"><i style="width:100%"></i></span><p>Em 100% com tempo de resposta alto.</p><small>Quase sempre é HD mecânico; a solução é SSD. Ficha <a href="#d097">097</a>.</small></div>
+        <div><h4>Temperatura</h4><span class="gauge"><i style="width:85%"></i></span><p>Clock caindo e ventoinha no máximo.</p><small>Veja no HWiNFO se há throttling. Ficha <a href="#d025">025</a>.</small></div>
+        <div><h4>Placa de vídeo</h4><span class="gauge"><i style="width:98%"></i></span><p>Em 99% durante jogos.</p><small>Isso é normal: indica que a GPU é o limite do FPS. Ficha <a href="#d098">098</a>.</small></div>
+      </div></div>
+    <div class="lw"><h3>2. Roteiros por cenário</h3><p class="lead">Na ordem de maior ganho pelo menor esforço.</p>
+      <div class="rot">
+        <section><h4>PC lento no dia a dia</h4><ol><li>Identifique o gargalo (acima).</li><li>Limpe a inicialização. Ficha <a href="#d095">095</a>.</li><li>Garanta 15% de disco livre. Ficha <a href="#d101">101</a>.</li><li>Um só antivírus. Ficha <a href="#d103">103</a>.</li><li>Confira a saúde do disco. Ficha <a href="#d037">037</a>.</li><li>HD mecânico? Recomende SSD.</li></ol></section>
+        <section><h4>Jogos com FPS baixo ou travadas</h4><ol><li>Monitor ligado na placa dedicada. Ficha <a href="#d019">019</a>.</li><li>Driver de vídeo limpo e atualizado.</li><li>XMP ativo e dual channel. Fichas <a href="#d031">031</a> e <a href="#d033">033</a>.</li><li>Temperaturas e throttling. Ficha <a href="#d025">025</a>.</li><li>Feche overlays e gravação.</li><li>Ajuste gráfico conforme o gargalo. Ficha <a href="#d098">098</a>.</li></ol></section>
+        <section><h4>Notebook lento ou quente</h4><ol><li>Ligue na tomada e use o perfil de desempenho do fabricante. Ficha <a href="#d134">134</a>.</li><li>Limpe o dissipador e troque a pasta. Ficha <a href="#d133">133</a>.</li><li>No gamer, a GPU certa e o modo MUX. Ficha <a href="#d136">136</a>.</li><li>Pouco armazenamento (eMMC)? Ficha <a href="#d146">146</a>.</li></ol></section>
+        <section><h4>PC antigo (HD e 4 GB)</h4><ol><li>Troque o HD por SSD: maior ganho possível.</li><li>Amplie para 8 GB ou mais em dual channel.</li><li>Rode a limpeza da aba anterior.</li><li>Reduza efeitos visuais (gerador abaixo).</li><li>Navegador leve, com poucas extensões. Ficha <a href="#d104">104</a>.</li></ol></section>
+      </div></div>
+    <div class="lw"><h3>3. Gerador de script</h3><p class="lead">Comece pelo diagnóstico: ele só lê informações e mostra onde está o problema. Os ajustes vêm depois, e cada um traz no próprio script o comando para desfazer. Execute no PowerShell como administrador.</p>
+      <div class="gen">
+        <div class="apg" id="opg"></div>
+        <div class="out">
+          <pre class="code" id="oscr" tabindex="0" aria-label="Script de otimização gerado"></pre>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="ocp">Copiar script</button><span class="msg" id="omsg" aria-live="polite"></span></div>
+          <fieldset><legend>Como ler o diagnóstico</legend><ul class="read">
+            <li><b>RAM_livre</b> abaixo de 15% do total: falta memória.</li>
+            <li><b>ConfiguredClockSpeed</b> menor que <b>Speed</b>: XMP/EXPO desligado.</li>
+            <li>Só um pente listado: memória em canal único.</li>
+            <li><b>MediaType HDD</b> no disco do sistema: o maior gargalo possível.</li>
+            <li><b>Livre_%</b> abaixo de 15: libere espaço.</li>
+            <li><b>HealthStatus</b> diferente de Healthy: backup imediato.</li>
+            <li>Plano de energia “Economia”: desempenho limitado.</li></ul></fieldset>
+        </div>
+      </div></div>
+    <div class="lw"><h3>4. Mitos e fatos</h3><p class="lead">O que circula em vídeos e “otimizadores”, e o que realmente acontece.</p><div class="myth" id="myth"></div></div>
+    <div class="lw" style="border-bottom:0"><h3>5. Comandos e ferramentas de apoio</h3><p class="lead">Para investigar mais fundo antes de mudar qualquer coisa.</p><div class="cmds" id="ocmds"></div></div>
+  </div>
+</section>
+
+
+<!-- CÓDIGOS -->
+<style>
+.ksearch{padding:16px 24px;border-bottom:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.ksearch input{flex:1;min-width:min(100%,260px);max-width:480px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px}
+.kjump{display:flex;gap:6px;flex-wrap:wrap}
+.kjump a{font-size:14px;font-weight:600;color:var(--sw);padding:6px 10px;border-radius:99px;background:var(--soft);text-decoration:none}
+.ktab{margin-top:4px}
+.ktab td:first-child{font:700 15px ui-monospace,Consolas,monospace;white-space:nowrap}
+.ktab.nm td:first-child{font-family:inherit}
+.leds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.leds div{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:6px}
+.leds b.l{display:inline-flex;align-items:center;gap:8px;font:700 19px "Barlow Condensed"}
+.leds b.l::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.leds p{margin:0;font-size:15px}
+.note2{font-size:14px;color:var(--mute);background:var(--soft);border-radius:8px;padding:8px 12px;margin:10px 0 0}
+</style>
+<section class="wrapp" id="vK" hidden>
+  <div class="panel">
+    <div class="phead"><h2>Códigos de erro</h2><p>Bipes, LEDs, códigos POST e telas azuis traduzidos, com o link para a ficha que resolve. Quando a placa não dá imagem, esses sinais são a única pista de onde a inicialização parou.</p></div>
+    <div class="ksearch"><input id="kq" type="search" placeholder="Buscar código: 0x7B, D6, 2,3, IRQL…" aria-label="Buscar código"><nav class="kjump"><a href="#k-win">Windows</a><a href="#k-led">LEDs da placa</a><a href="#k-q">Códigos POST</a><a href="#k-bip">Bipes</a><a href="#k-dell">Dell</a><a href="#k-hp">HP</a></nav></div>
+    <div class="lw" id="k-win"><h3>Telas azuis e erros do Windows</h3><p class="lead">O nome em maiúsculas ou o código hexadecimal aparecem na tela azul ou na mensagem de erro.</p><div class="scroll"><table class="qt ktab" data-k><thead><tr><th>Código</th><th>O que significa</th><th>Ficha</th></tr></thead><tbody id="kwin"></tbody></table></div></div>
+    <div class="lw" id="k-led"><h3>LEDs de diagnóstico da placa-mãe</h3><p class="lead">Muitas placas têm quatro LEDs (às vezes chamados de EZ Debug LED) perto do conector de 24 pinos. O LED que fica aceso mostra em qual etapa a inicialização parou.</p>
+      <div class="leds" id="kled"></div></div>
+    <div class="lw" id="k-q"><h3>Códigos POST de dois dígitos (padrão AMI Aptio)</h3><p class="lead">Placas com display de dois dígitos mostram o progresso da inicialização. A tabela traz os códigos de parada mais comuns do padrão AMI, usado por ASUS, MSI, ASRock e outras. Os códigos mudam muito durante a inicialização normal: só importa aquele em que a placa trava.</p>
+      <div class="scroll"><table class="qt ktab" data-k><thead><tr><th>Código</th><th>O que significa</th><th>O que fazer</th></tr></thead><tbody id="kq2"></tbody></table></div>
+      <p class="note2">Gigabyte e alguns modelos usam tabelas próprias. Confirme sempre no manual da placa, que traz a lista completa.</p></div>
+    <div class="lw" id="k-bip"><h3>Bipes da BIOS</h3><p class="lead">Placas atuais quase nunca vêm com alto-falante interno: sem ele, não há bipes. Um bipe curto ao ligar costuma significar que o POST terminou bem. As tabelas abaixo são das BIOS tradicionais, ainda comuns em PCs mais antigos.</p>
+      <h4 style="font-size:20px;margin:6px 0">AMI (BIOS tradicional)</h4>
+      <div class="scroll"><table class="qt ktab nm" data-k><thead><tr><th>Bipes</th><th>O que significa</th><th>Ficha</th></tr></thead><tbody id="kami"></tbody></table></div>
+      <h4 style="font-size:20px;margin:16px 0 6px">Award / Phoenix-Award</h4>
+      <div class="scroll"><table class="qt ktab nm" data-k><thead><tr><th>Bipes</th><th>O que significa</th><th>Ficha</th></tr></thead><tbody id="kawd"></tbody></table></div>
+      <p class="note2">A Phoenix tradicional usa grupos de bipes separados por pausas (por exemplo 1-3-1-1). Cada fabricante de placa adapta a tabela: na dúvida, conte os bipes e consulte o manual.</p></div>
+    <div class="lw" id="k-dell"><h3>Notebooks e desktops Dell recentes</h3><p class="lead">O LED de energia ou de bateria pisca em âmbar e depois em branco. Conte as piscadas de cada cor: por exemplo, “2,3” são 2 âmbar e 3 brancas, repetindo.</p><div class="scroll"><table class="qt ktab" data-k><thead><tr><th>Âmbar, branco</th><th>O que significa</th><th>O que fazer</th></tr></thead><tbody id="kdell"></tbody></table></div></div>
+    <div class="lw" id="k-hp" style="border-bottom:0"><h3>Notebooks HP</h3><p class="lead">O LED do Caps Lock (e às vezes do Num Lock) pisca. Nos modelos recentes, o código tem piscadas longas (categoria) e curtas (detalhe): “3.2” são 3 longas e 2 curtas. Modelos antigos usam só uma contagem simples.</p>
+      <div class="scroll"><table class="qt ktab" data-k><thead><tr><th>Código</th><th>O que significa</th><th>O que fazer</th></tr></thead><tbody id="khp"></tbody></table></div>
+      <p class="note2">Notebooks Dell, HP e Lenovo também têm diagnóstico de hardware integrado, acessado no boot (F12, Esc/F2 ou F10, conforme o fabricante). Ele costuma ser mais preciso que contar piscadas.</p></div>
+  </div>
+</section>
+
+<!-- PÓS-FORMATAÇÃO -->
+<section class="wrapp" id="vX" hidden>
+  <div class="panel">
+    <div class="phead"><h2>Antes e depois de formatar</h2><p>Formatar é a parte fácil; o que gera reclamação é o que se perde no caminho e o tempo para deixar o PC como o cliente gostava. Esta aba cobre as duas pontas: o que salvar antes e como reinstalar tudo de uma vez depois.</p></div>
+    <div class="lw"><div class="phx"><div><h3>1. Antes de formatar: o que salvar</h3><p class="lead" style="margin:0">Marque conforme confere. O progresso fica salvo no aparelho.</p></div><div><div class="pbar"><div class="bar"><span id="bfb"></span></div><span id="bft"></span></div><button class="btn" id="bfr" style="margin-top:8px">Novo atendimento</button></div></div>
+      <div class="pv" id="bfl" style="margin-top:8px"></div></div>
+    <div class="lw"><h3>2. Depois de formatar: ordem recomendada</h3><p class="lead">A ordem evita retrabalho: drivers de base antes dos específicos, atualizações antes da limpeza, programas antes de restaurar os dados.</p>
+      <ol class="steps6">
+        <li><b>Rede funcionando</b>Instale o driver de rede ou Wi-Fi, ou use ancoragem USB do celular. Ficha <a href="#d105">105</a>.</li>
+        <li><b>Driver de chipset</b>Do site da placa-mãe ou do notebook, antes dos outros drivers.</li>
+        <li><b>Demais drivers</b>Vídeo, áudio, utilitários do fabricante (teclas Fn, touchpad).</li>
+        <li><b>Windows Update completo</b>Repita até não haver pendências, incluindo atualizações opcionais de drivers.</li>
+        <li><b>Ativação e limpeza</b>Confira a ativação; depois remova o que o cliente não usa. Aba <a href="#limpeza">Limpeza do Windows</a>.</li>
+        <li><b>Programas</b>Use o gerador abaixo para instalar tudo de uma vez.</li>
+        <li><b>Dados do cliente</b>Restaure arquivos, favoritos e configurações salvos no passo 1.</li>
+        <li><b>Ponto de restauração e entrega</b>Crie um ponto “PC entregue” e siga o checklist de <a href="#preventiva">entrega</a>.</li>
+      </ol></div>
+    <div class="lw" style="border-bottom:0"><h3>3. Gerador de instalação com winget</h3><p class="lead">O winget é o instalador de pacotes oficial do Windows: baixa cada programa do site do fabricante e instala sem precisar clicar em “Avançar”. Marque os programas e cole o script no PowerShell. Todos os IDs foram conferidos no repositório oficial do winget.</p>
+      <div class="gen">
+        <div class="apg" id="wg"></div>
+        <div class="out">
+          <fieldset><legend>Opções</legend>
+            <label><input type="checkbox" id="wAc" checked> <span>Aceitar os termos automaticamente <small>Sem isso, o winget pergunta a cada programa.</small></span></label>
+            <label><input type="checkbox" id="wUp" checked> <span>Atualizar tudo no final (winget upgrade --all)</span></label>
+          </fieldset>
+          <pre class="code" id="wscr" tabindex="0" aria-label="Script winget gerado"></pre>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="wcp">Copiar script</button><span class="msg" id="wmsg" aria-live="polite"></span></div>
+          <p class="note2" style="margin:0">Se o comando winget não for reconhecido, atualize o “Instalador de Aplicativo” pela Microsoft Store. Programas da Store, como WhatsApp, instale pela própria Store com a conta do cliente.</p>
+        </div>
+      </div></div>
+  </div>
+</section>
+
+<!-- GLOSSÁRIO -->
+<style>
+.gls{padding:16px 24px;border-bottom:1px solid var(--line)}
+.gls input{width:100%;max-width:420px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--soft);padding:0 12px;font-size:16px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;padding:20px 24px}
+.glist div{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.glist h4{font-size:20px;margin-bottom:4px}
+.glist p{margin:0;font-size:15px;color:var(--mute)}
+</style>
+<section class="wrapp" id="vG" hidden>
+  <div class="panel">
+    <div class="phead"><h2>Glossário de bancada</h2><p>Os termos técnicos que aparecem nas fichas, explicados em linguagem direta. Nas fichas, eles aparecem sublinhados e podem ser tocados.</p></div>
+    <div class="gls"><input id="gq" type="search" placeholder="Buscar termo…" aria-label="Buscar no glossário"></div>
+    <div class="glist" id="glist"></div>
+  </div>
+</section>
+
+<style>
+/* ===== Casca de app (apostila): identidade Oficina + estrutura Material 3 ===== */
+:root{--bg:light-dark(#f3f4f6,#0f1114);--card:light-dark(#fff,#1b1e23);--ink:light-dark(#14171c,#e9ebee);--mute:light-dark(#566070,#a3aab4);--line:light-dark(#dde1e7,#2c3139);--soft:light-dark(#f5f6f8,#22262c);--bar:light-dark(#ffffff,#1d2127);--barink:light-dark(#14171c,#ffffff);--yelink:light-dark(#8a6200,#f2b705);--sel:light-dark(#fff1c2,#3a3112);--sh:light-dark(0 1px 2px rgba(20,23,28,.06),none);--bn:calc(76px + env(safe-area-inset-bottom))}
+html{-webkit-tap-highlight-color:transparent}
+body{padding-bottom:var(--bn)}
+.tabs{display:none!important}
+.abar{position:sticky;top:0;z-index:15;background:var(--bar);color:var(--barink);border-bottom:3px solid var(--yel);padding:env(safe-area-inset-top) 6px 0}
+.abar-in{max-width:1280px;margin:auto;display:flex;align-items:center;gap:4px;min-height:60px}
+.abar h1{flex:1;font-size:24px;display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px}
+.abar h1 span{overflow:hidden;text-overflow:ellipsis}
+.ib{width:48px;height:48px;border:0;border-radius:99px;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;flex:none;text-decoration:none}
+.ib:active{background:color-mix(in srgb,currentColor 14%,transparent)}
+.ib svg{width:24px;height:24px}
+.logo{width:34px;height:34px;flex:none;border-radius:22.66%}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(5,1fr);background:light-dark(#f7f8fa,#16191d);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{min-height:76px;display:grid;place-items:center;align-content:center;gap:4px;color:var(--mute);text-decoration:none;font-size:12px;font-weight:600}
+.bnav a svg{width:24px;height:24px;padding:4px 18px;box-sizing:content-box;border-radius:99px;transition:background .2s}
+.bnav a[aria-current=page]{color:var(--ink)}
+.bnav a[aria-current=page] svg{background:var(--yel);color:#15181d}
+/* cantos e botões M3 */
+.panel,.sheet,.idx{border-radius:24px;box-shadow:var(--sh)}
+.btn{border-radius:99px;min-height:48px;padding:0 20px}
+.wrapp,.dwrap{padding-top:16px;padding-bottom:28px}
+@media(max-width:700px){.wrapp,.dwrap{padding-left:12px;padding-right:12px}.phead h2{font-size:28px}}
+.tools input,.tools select,.gls input{border-radius:28px;height:52px;padding:0 18px}
+.seg{border-radius:99px}
+.pop{bottom:calc(var(--bn) + 12px);border-radius:24px}
+@media(max-width:700px){.pop{left:8px;right:8px;width:auto}}
+/* fichas: lista e ficha separadas no celular */
+@media(max-width:900px){
+  body.m-list .dwrap>section{display:none}
+  body.m-ficha .dwrap>.idx{display:none}
+  body.m-list .idx{max-height:none}
+  .idx a{padding:12px 10px}
+}
+/* resumo em imagem */
+.ov{padding-bottom:calc(var(--bn) + 16px);z-index:40}
+.ov .shimg{width:min(420px,100%);border-radius:14px;display:block}
+.ov>div{display:grid;justify-items:center;width:100%;max-width:460px;margin:auto}
+.ov #card{margin:auto}
+/* início: atalhos */
+.ap-search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:0 18px;height:56px;color:var(--mute);text-decoration:none;box-shadow:var(--sh);margin-bottom:12px}
+.ap-search svg{width:22px;height:22px;flex:none}
+.ap-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px;margin-bottom:16px}
+.ap-tile{display:grid;gap:8px;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit;min-height:100px;align-content:space-between;box-shadow:var(--sh)}
+.ap-tile svg{width:40px;height:40px;padding:8px;border-radius:12px;color:#15181d;background:var(--yel);box-sizing:border-box}
+.ap-tile b{font:700 19px "Barlow Condensed";line-height:1.1}
+.ap-tile small{display:block;color:var(--mute);font:500 13px Barlow;margin-top:2px}
+/* sumário */
+.ap-h{font-size:24px;margin:20px 4px 10px}
+.ap-list{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--sh)}
+.ap-list a,.ap-list .ap-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.ap-list>:last-child{border-bottom:0}
+.ap-n{font:700 20px "Barlow Condensed";color:var(--yelink);min-width:28px;text-align:center}
+.ap-t{font-weight:600;line-height:1.25}
+.ap-t small{display:block;color:var(--mute);font-weight:500;font-size:13px;margin-top:2px}
+.ap-sub{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 14px 56px;border-bottom:1px solid var(--line)}
+.ap-sub a{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600;color:inherit;text-decoration:none;background:var(--soft)}
+.ap-k{font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;margin:16px 6px 6px}
+.ap-empty{padding:18px;color:var(--mute);text-align:center}
+mark{background:var(--sel);color:inherit;border-radius:3px;padding:0 1px}
+/* quiz */
+.qz{max-width:720px;margin:auto}
+.qz .ap-list{padding:16px}
+.qz h2{font-size:28px}
+.qz p{margin:6px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chip{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--sel);border-color:var(--yel)}
+.qz select{width:100%;height:52px;border-radius:28px;border:1px solid var(--line);background:var(--soft);padding:0 18px;font-size:16px;margin-top:6px}
+.qz .qhead{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:8px}
+.qz .qbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:14px}.qz .qbar i{display:block;height:100%;background:var(--yel)}
+.qz .qq{font:600 19px/1.4 Barlow;margin:4px 0 6px}
+.qz .qctx{background:var(--soft);border-radius:14px;padding:10px 14px;font-size:15px;color:var(--mute);margin-bottom:12px}
+.qz .opts{display:grid;gap:8px;margin-top:10px}
+.qz .opt{text-align:left;min-height:56px;padding:12px 16px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font-size:16px;cursor:pointer;line-height:1.35;display:flex;gap:10px;align-items:flex-start}
+.qz .opt b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:14px}
+.qz .opt.ok{border-color:var(--ok);background:light-dark(#e9f6ec,#14291b)}.qz .opt.ok b{background:var(--ok);color:#fff}
+.qz .opt.no{border-color:var(--warn);background:light-dark(#fff1f1,#2a1a1c)}.qz .opt.no b{background:var(--warn);color:#fff}
+.qz .opt:disabled{cursor:default;opacity:1;color:inherit}
+.qz .why{margin-top:12px;background:var(--tint);border-left:4px solid var(--yel);border-radius:0 14px 14px 0;padding:12px 14px;font-size:15px}
+.qz .why a{color:var(--sw);font-weight:700}
+.qz .big{font:700 64px/1 "Barlow Condensed";color:var(--yelink)}
+.qz .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:calc(var(--bn) + 18px);transform:translateX(-50%);background:light-dark(#15181d,#e9ebee);color:light-dark(#fff,#15181d);padding:10px 18px;border-radius:99px;font-size:14px;font-weight:600;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:90%;text-align:center}
+.sendb{margin-left:0}
+
+/* conhecimento de hardware */
+.ec{max-width:860px;margin:auto}
+.ec-head{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--sh)}
+.ec-hero{background:var(--top);color:#fff;padding:20px 20px 18px;border-bottom:4px solid var(--yel);display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center}
+.ec-hero svg{width:52px;height:52px;padding:10px;border-radius:14px;background:var(--yel);color:#15181d;box-sizing:border-box}
+.ec-hero small{color:#c4c9d0;font-weight:600;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.ec-hero h2{color:#fff;font-size:30px;line-height:1.05}
+.ec-intro{padding:16px 20px;font-size:17px;line-height:1.6}
+.ec-toc{display:flex;flex-wrap:wrap;gap:6px;padding:0 20px 18px}
+.ec-toc a{border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13px;font-weight:600;color:inherit;text-decoration:none;background:var(--soft)}
+.ec-s{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 20px;margin-top:12px;box-shadow:var(--sh);scroll-margin-top:80px}
+.ec-s h3{font-size:24px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.ec-s h3 i{font-style:normal;background:light-dark(var(--top),var(--yel));color:light-dark(var(--yel),#15181d);font-size:15px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}
+.ec-s p{margin:0 0 10px;line-height:1.6}
+.ec-s ul{margin:6px 0 10px;padding-left:20px;display:grid;gap:6px;line-height:1.5}
+.ec-s code{font-family:ui-monospace,Consolas,monospace;font-size:13.5px;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 5px;word-break:break-word}
+.ec-tw{overflow-x:auto;margin:8px 0 12px;border:1px solid var(--line);border-radius:14px}
+.ec-t{width:100%;border-collapse:collapse;font-size:15px}
+.ec-t th{background:var(--top);color:#fff;text-align:left;padding:9px 12px;font:700 15px "Barlow Condensed";letter-spacing:.02em}
+.ec-t td{padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}
+.ec-t tr:nth-child(even) td{background:var(--soft)}
+.ec-t td:first-child{font-weight:700}
+@media(max-width:700px){.ec-t thead{display:none}.ec-t tr{display:grid;padding:10px 12px;border-top:1px solid var(--line)}.ec-t td{border:0;padding:2px 0;background:none!important}.ec-t td[data-l]::before{content:attr(data-l);display:block;font-size:12px;font-weight:600;color:var(--mute)}.ec-t td:first-child{font-size:17px}.ec-t tr:nth-child(even){background:var(--soft)}.ec-hero h2{font-size:26px}}
+.ec-tip{background:var(--tint);border-left:4px solid var(--yel);border-radius:0 14px 14px 0;padding:10px 14px;margin:10px 0 4px;font-size:15px;line-height:1.5}
+.ec-warn{display:flex;gap:10px;border:1px solid var(--warn);border-radius:14px;padding:10px 12px;background:light-dark(#fff5f5,#2a1a1c);margin:10px 0 4px;font-size:15px;line-height:1.5}
+.ec-warn::before{content:"!";flex:none;width:22px;height:22px;border-radius:50%;background:var(--warn);color:#fff;display:grid;place-items:center;font-weight:700}
+.ec-ref{margin-top:10px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ec-ref a{border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:inherit;text-decoration:none;font-weight:600;background:var(--soft)}
+.ec-end{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:16px 20px;margin-top:12px;display:grid;gap:12px;box-shadow:var(--sh)}
+.ec-lido{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer;min-height:44px}
+.ec-lido input{width:24px;height:24px;accent-color:var(--ok)}
+.ec-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ec-nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:99px;border:1px solid var(--line);color:inherit;text-decoration:none;font-weight:600;background:var(--soft)}
+.ec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin-top:12px}
+.ec-card{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit;box-shadow:var(--sh);align-items:start}
+.ec-card svg{width:44px;height:44px;padding:9px;border-radius:12px;background:var(--yel);color:#15181d;box-sizing:border-box}
+.ec-card b{font:700 20px/1.1 "Barlow Condensed";display:block}
+.ec-card small{display:block;color:var(--mute);font-size:13px;margin-top:4px;line-height:1.35}
+.ec-card .ok{color:var(--ok);font-weight:700}
+
+@media(min-width:1000px){.bnav{left:50%;right:auto;bottom:14px;transform:translateX(-50%);width:600px;border:1px solid var(--line);border-radius:28px;padding-bottom:0;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden}.bnav a{min-height:68px}body{padding-bottom:110px}.toast{bottom:110px}}
+</style>
+
+<!-- SUMÁRIO E BUSCA -->
+<section class="wrapp" id="vS" hidden>
+  <label class="ap-search" style="color:inherit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sq" type="search" placeholder="Buscar em toda a apostila…" aria-label="Buscar em toda a apostila" style="flex:1;border:0;background:transparent;font-size:16px;outline:none;height:100%"></label>
+  <div id="sres"></div>
+  <div id="sidx"></div>
+</section>
+
+<!-- QUIZ -->
+<section class="wrapp" id="vQ" hidden><div class="qz" id="qz"></div></section>
+
+<!-- CONHECIMENTO DE HARDWARE -->
+<section class="wrapp" id="vH" hidden><div id="ec"></div></section>
+
+<!-- POPOVER + RESUMO -->
+<style>
+.pop{position:fixed;z-index:20;right:16px;bottom:16px;width:min(420px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:16px 18px}
+.pop h4{font-size:22px;padding-right:44px}
+.pop .k{font-size:13px;color:var(--mute);margin-top:2px}
+.pop p{margin:8px 0 0}
+.pop .tip{background:var(--tint);border-radius:8px;padding:8px 10px;font-size:15px}
+.pop .x{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:8px;background:var(--soft);cursor:pointer;font-size:20px}
+.ov{position:fixed;inset:0;z-index:30;background:rgba(10,12,15,.72);display:grid;place-items:center;padding:16px;overflow:auto}
+.card{width:min(400px,100%);background:#fff;color:#15181d;border-radius:16px;overflow:hidden;font-size:15px;line-height:1.45}
+.card .ch{background:#1d2127;color:#fff;padding:14px 16px;border-bottom:4px solid #f2b705}
+.card .ch small{color:#c4c9d0;font-weight:600}
+.card .ch h3{font-size:26px;margin-top:6px;color:#fff}
+.card .cb{padding:12px 16px;display:grid;gap:10px}
+.card h5{margin:0 0 4px;font:700 15px "Barlow Condensed";color:#5a616b;letter-spacing:.02em}
+.card ul,.card ol{margin:0;padding-left:20px}
+.card .likely{background:#fff8e1;border:2px solid #f2b705;border-radius:8px;padding:8px 10px;font-weight:700}
+.card .warn{background:#fff5f5;border:1px solid #c92a2a;border-radius:8px;padding:8px 10px}
+.card .cf{background:#f6f7f4;padding:8px 16px;font-size:12px;color:#5a616b;display:flex;justify-content:space-between}
+.ovb{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.ovb p{color:#e9ebee;font-size:14px;margin:0;width:100%;text-align:center}
+</style>
+<div class="pop" id="pop" role="dialog" aria-modal="false" hidden><button class="x" id="popx" aria-label="Fechar">×</button><div id="popc"></div></div>
+<div class="ov" id="ov" hidden><div><div class="card" id="card"></div><div class="ovb"><button class="btn pri" id="ovsh">Compartilhar imagem</button><button class="btn" id="ovx">Fechar</button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const F={m:["Mais comum","fm",100],c:["Comum","fc",62],n:["Menos comum","fn",30]};
+const DIF=["","Básica","Intermediária","Avançada"];
+let D=[],R={fer:{},gl:{}},filt='all',q='',cat='';
+const g='fill="#2c3440" stroke="#8fa3b8" stroke-width="2"';
+const A={
+psu:`<rect x="50" y="50" width="220" height="130" rx="8" ${g}/><circle cx="130" cy="115" r="44" fill="#1d232b" stroke="#8fa3b8" stroke-width="2"/><g stroke="#55657a" stroke-width="3">${[0,30,60,90,120,150].map(a=>`<line x1="130" y1="115" x2="${130+40*Math.cos(a*Math.PI/90)}" y2="${115+40*Math.sin(a*Math.PI/90)}"/>`).join('')}</g><rect x="200" y="70" width="48" height="30" rx="4" fill="#1d232b" stroke="#8fa3b8"/><rect x="214" y="120" width="20" height="34" rx="3" fill="#d9480f"/><path d="M270 100 C300 100 300 160 290 190" stroke="#f2b705" stroke-width="5" fill="none"/>`,
+gpu:`<rect x="30" y="90" width="230" height="80" rx="8" ${g}/>${[90,170].map(x=>`<circle cx="${x}" cy="130" r="30" fill="#1d232b" stroke="#8fa3b8" stroke-width="2"/><circle cx="${x}" cy="130" r="8" fill="#55657a"/>`).join('')}<rect x="60" y="170" width="150" height="10" fill="#f2b705"/><rect x="200" y="30" width="100" height="62" rx="6" fill="#1d232b" stroke="#8fa3b8" stroke-width="2"/><text x="250" y="66" fill="#c4c9d0" font-size="14" text-anchor="middle" font-family="Barlow">Sem sinal</text>`,
+bsod:`<rect x="60" y="30" width="200" height="130" rx="8" fill="#1c6fd1" stroke="#8fa3b8" stroke-width="3"/><text x="82" y="85" fill="#fff" font-size="40" font-family="Barlow">:(</text><rect x="82" y="105" width="140" height="7" rx="3" fill="#cfe1f7"/><rect x="82" y="120" width="100" height="7" rx="3" fill="#cfe1f7"/><rect x="140" y="160" width="40" height="22" fill="#2c3440"/><rect x="110" y="182" width="100" height="8" rx="3" fill="#2c3440"/>`,
+fan:`<rect x="60" y="40" width="160" height="160" rx="12" ${g}/><circle cx="140" cy="120" r="64" fill="#1d232b"/>${[0,72,144,216,288].map(a=>`<path d="M140 120 q30 -50 10 -60 q-20 20 -10 60z" fill="#55657a" transform="rotate(${a} 140 120)"/>`).join('')}<circle cx="140" cy="120" r="12" fill="#8fa3b8"/><rect x="250" y="50" width="22" height="130" rx="11" fill="#1d232b" stroke="#8fa3b8" stroke-width="2"/><rect x="255" y="80" width="12" height="95" rx="6" fill="#d9480f"/><circle cx="261" cy="182" r="14" fill="#d9480f"/>`,
+slow:`<path d="M60 170 A100 100 0 0 1 260 170" fill="none" stroke="#2c3440" stroke-width="22"/><path d="M60 170 A100 100 0 0 1 100 90" fill="none" stroke="#f2b705" stroke-width="22"/><line x1="160" y1="170" x2="95" y2="125" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="160" cy="170" r="12" fill="#8fa3b8"/><text x="160" y="205" fill="#c4c9d0" font-size="16" text-anchor="middle" font-family="Barlow">Disco 100%</text>`,
+disk:`<rect x="70" y="30" width="180" height="170" rx="10" ${g}/><circle cx="160" cy="105" r="58" fill="#1d232b" stroke="#55657a" stroke-width="2"/><circle cx="160" cy="105" r="10" fill="#8fa3b8"/><path d="M225 175 L175 115" stroke="#c4c9d0" stroke-width="6" stroke-linecap="round"/><circle cx="225" cy="175" r="10" fill="#8fa3b8"/><rect x="90" y="180" width="40" height="10" fill="#f2b705"/>`,
+ram:`<rect x="30" y="80" width="260" height="70" rx="6" fill="#2b8a3e" stroke="#8fa3b8" stroke-width="2"/>${[50,100,150,200,240].map(x=>`<rect x="${x}" y="92" width="32" height="34" rx="2" fill="#1d232b"/>`).join('')}<g fill="#f2b705">${Array.from({length:24},(_,i)=>`<rect x="${40+i*10.3}" y="140" width="6" height="12"/>`).join('')}</g><rect x="150" y="140" width="10" height="14" fill="#2b8a3e"/><text x="160" y="190" fill="#c4c9d0" font-size="16" text-anchor="middle" font-family="Barlow">bip · bip · bip</text>`,
+wifi:`${[90,62,34].map((r,i)=>`<path d="M${160-r} ${150-r*0.55} Q160 ${150-r*1.35} ${160+r} ${150-r*0.55}" fill="none" stroke="${i==2?'#f2b705':'#55657a'}" stroke-width="12" stroke-linecap="round"/>`).join('')}<circle cx="160" cy="150" r="12" fill="#f2b705"/><circle cx="230" cy="160" r="26" fill="#c92a2a"/><path d="M220 150 l20 20 m0 -20 l-20 20" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+boot:`<rect x="60" y="30" width="200" height="130" rx="8" fill="#1d232b" stroke="#8fa3b8" stroke-width="3"/><circle cx="160" cy="95" r="34" fill="none" stroke="#55657a" stroke-width="8"/><path d="M160 61 A34 34 0 0 1 194 95" fill="none" stroke="#f2b705" stroke-width="8" stroke-linecap="round"/><path d="M188 82 l8 14 l12 -10" fill="none" stroke="#f2b705" stroke-width="5" stroke-linecap="round"/><rect x="140" y="160" width="40" height="22" fill="#2c3440"/><rect x="110" y="182" width="100" height="8" rx="3" fill="#2c3440"/>`,
+laptop:`<path d="M70 40 h180 a8 8 0 0 1 8 8 v110 h-196 v-110 a8 8 0 0 1 8 -8z" fill="#1d232b" stroke="#8fa3b8" stroke-width="3"/><rect x="76" y="50" width="168" height="100" rx="3" fill="#20456b"/><rect x="88" y="64" width="80" height="8" rx="3" fill="#cfe1f7"/><rect x="88" y="80" width="120" height="6" rx="3" fill="#8fb8ea"/><rect x="88" y="92" width="100" height="6" rx="3" fill="#8fb8ea"/><path d="M40 160 h240 l-14 22 h-212z" fill="#2c3440" stroke="#8fa3b8" stroke-width="2"/><rect x="140" y="166" width="40" height="7" rx="3" fill="#55657a"/><rect x="228" y="62" width="10" height="22" rx="2" fill="none" stroke="#f2b705" stroke-width="2"/><rect x="230" y="72" width="6" height="10" fill="#f2b705"/>`,
+mobo:`<rect x="40" y="25" width="240" height="175" rx="8" fill="#1f3a2b" stroke="#8fa3b8" stroke-width="2"/><rect x="120" y="55" width="70" height="70" rx="4" fill="#1d232b" stroke="#55657a" stroke-width="2"/>${[0,1,2,3].map(i=>`<rect x="${210+i*14}" y="45" width="8" height="90" rx="2" fill="#2c3440" stroke="#f2b705"/>`).join('')}<rect x="60" y="150" width="200" height="12" rx="2" fill="#2c3440" stroke="#8fa3b8"/><rect x="60" y="172" width="140" height="10" rx="2" fill="#2c3440"/>${[0,1,2,3].map(i=>`<rect x="${60+i*12}" y="60" width="8" height="70" fill="#55657a"/>`).join('')}`,
+cpu:`<rect x="95" y="45" width="130" height="130" rx="10" fill="#c4c9d0" stroke="#55657a" stroke-width="3"/><rect x="120" y="70" width="80" height="80" rx="4" fill="#8fa3b8"/>${Array.from({length:7},(_,i)=>`<rect x="${104+i*17}" y="30" width="6" height="15" fill="#f2b705"/><rect x="${104+i*17}" y="175" width="6" height="15" fill="#f2b705"/><rect x="80" y="${54+i*17}" width="15" height="6" fill="#f2b705"/><rect x="225" y="${54+i*17}" width="15" height="6" fill="#f2b705"/>`).join('')}<text x="160" y="116" fill="#1d232b" font-size="18" text-anchor="middle" font-family="Barlow" font-weight="600">CPU</text>`,
+usb:`<rect x="40" y="70" width="110" height="80" rx="10" ${g}/><rect x="60" y="95" width="70" height="30" rx="4" fill="#1d232b"/><rect x="68" y="102" width="54" height="10" fill="#1c6fd1"/><path d="M150 110 H210" stroke="#c4c9d0" stroke-width="10" stroke-linecap="round"/><rect x="200" y="85" width="90" height="50" rx="12" fill="#2c3440" stroke="#8fa3b8" stroke-width="2"/><rect x="200" y="95" width="20" height="30" fill="#8fa3b8"/><circle cx="260" cy="110" r="8" fill="#f2b705"/>`,
+win:`<rect x="60" y="30" width="200" height="130" rx="8" fill="#1d232b" stroke="#8fa3b8" stroke-width="3"/>${[[110,55],[163,55],[110,98],[163,98]].map(p=>`<rect x="${p[0]}" y="${p[1]}" width="47" height="37" fill="#1c6fd1"/>`).join('')}<rect x="140" y="160" width="40" height="22" fill="#2c3440"/><rect x="110" y="182" width="100" height="8" rx="3" fill="#2c3440"/><circle cx="245" cy="45" r="20" fill="#f2b705"/><text x="245" y="53" fill="#1d232b" font-size="24" text-anchor="middle" font-weight="700">!</text>`,
+driver:`<rect x="70" y="40" width="180" height="140" rx="10" ${g}/>${[0,1,2].map(i=>`<rect x="92" y="${62+i*36}" width="136" height="24" rx="4" fill="#1d232b"/><circle cx="106" cy="${74+i*36}" r="6" fill="${i==1?'#f2b705':'#2b8a3e'}"/><rect x="120" y="${70+i*36}" width="${90-i*20}" height="8" rx="3" fill="#55657a"/>`).join('')}<path d="M230 150 l30 30" stroke="#c4c9d0" stroke-width="10" stroke-linecap="round"/><circle cx="222" cy="142" r="18" fill="none" stroke="#c4c9d0" stroke-width="8"/>`,
+bios:`<rect x="40" y="40" width="240" height="160" rx="8" fill="#1f3a2b" stroke="#8fa3b8" stroke-width="2"/><rect x="70" y="70" width="70" height="70" rx="4" fill="#1d232b"/><text x="105" y="111" fill="#c4c9d0" font-size="15" text-anchor="middle" font-family="Barlow">BIOS</text><circle cx="215" cy="120" r="44" fill="#c4c9d0" stroke="#55657a" stroke-width="4"/><text x="215" y="126" fill="#1d232b" font-size="17" text-anchor="middle" font-family="Barlow" font-weight="600">CR2032</text><text x="215" y="100" fill="#1d232b" font-size="20" text-anchor="middle">+</text>`,
+phone:`<rect x="115" y="22" width="90" height="176" rx="14" ${g}/><rect x="124" y="40" width="72" height="132" rx="4" fill="#1d232b" stroke="#55657a"/><circle cx="160" cy="186" r="5" fill="#55657a"/><rect x="148" y="28" width="24" height="5" rx="2.5" fill="#55657a"/><rect x="146" y="196" width="28" height="10" rx="3" fill="#d9480f"/><path d="M160 206 C160 214 160 214 160 216" stroke="#8fa3b8" stroke-width="3"/><path d="M60 80 h40 M60 110 h40 M60 140 h40" stroke="#55657a" stroke-width="3" stroke-linecap="round"/><rect x="225" y="70" width="44" height="70" rx="6" fill="#2c3440" stroke="#f2b705" stroke-width="2"/><rect x="238" y="62" width="18" height="8" rx="2" fill="#f2b705"/><rect x="232" y="104" width="30" height="30" rx="3" fill="#2b8a3e"/>`,
+net:`<rect x="30" y="40" width="110" height="44" rx="8" ${g}/><circle cx="52" cy="62" r="5" fill="#2b8a3e"/><circle cx="70" cy="62" r="5" fill="#2b8a3e"/><circle cx="88" cy="62" r="5" fill="#f2b705"/><path d="M50 40 L40 14 M120 40 L130 14" stroke="#8fa3b8" stroke-width="3" stroke-linecap="round"/><rect x="40" y="140" width="240" height="40" rx="6" ${g}/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${58+i*26}" y="152" width="16" height="14" rx="2" fill="#1d232b" stroke="#55657a"/>`).join('')}<path d="M85 84 C85 115 66 120 66 152 M196 70 h70 v82" stroke="#1c6fd1" stroke-width="3" fill="none"/><rect x="200" y="40" width="80" height="54" rx="6" fill="#2c3440" stroke="#8fa3b8" stroke-width="2"/><circle cx="240" cy="67" r="15" fill="#1d232b" stroke="#55657a" stroke-width="2"/><circle cx="240" cy="67" r="6" fill="#1c6fd1"/>`,
+keyb:`<rect x="30" y="60" width="260" height="110" rx="10" ${g}/>${[0,1,2,3].map(r=>[...Array(11)].map((_,c)=>`<rect x="${42+c*22.5}" y="${72+r*22}" width="18" height="17" rx="3" fill="${r===1&&c===4?'#d9480f':'#1d232b'}" stroke="#55657a"/>`).join('')).join('')}<rect x="110" y="160" width="100" height="0" /><text x="141" y="118" fill="#fff" font-size="12" font-family="Barlow" font-weight="700">F</text><path d="M150 40 v14" stroke="#f2b705" stroke-width="3" stroke-linecap="round"/><path d="M138 46 l12 10 12-10" stroke="#f2b705" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+mouse:`<rect x="120" y="40" width="80" height="140" rx="40" ${g}/><path d="M120 92 h80 M160 40 v52" stroke="#8fa3b8" stroke-width="2"/><rect x="154" y="56" width="12" height="22" rx="6" fill="#1d232b" stroke="#55657a" stroke-width="2"/><path d="M122 90 V78 a38 38 0 0 1 36-36 h0 V90z" fill="#d9480f" opacity=".75"/><text x="70" y="70" fill="#f2b705" font-size="22" font-family="Barlow" font-weight="700">2×</text><path d="M95 64 l18 10" stroke="#f2b705" stroke-width="3" stroke-linecap="round"/><path d="M160 180 C160 200 220 200 240 190" stroke="#8fa3b8" stroke-width="3" fill="none"/>`
+};
+
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return[]}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const hay=d=>norm([d.title,d.sub,d.cat,d.ex||'',...d.sym,...d.cz.map(c=>c[0]),...d.ts.flat()].join(' '));
+const cur=()=>D.find(d=>'#'+d.id===location.hash)||D[0];
+const ICO={'Física':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg>','Software':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>'};
+
+/* glossário: liga termos ao toque */
+let GRX=null,GMAP={};
+function glPrep(){const ks=Object.keys(R.gl).sort((a,b)=>b.length-a.length);ks.forEach(k=>GMAP[k.toLowerCase()]=k);
+  GRX=new RegExp('(?<![\\p{L}\\d_])('+ks.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\d_])','giu');}
+function L(t,seen){if(!GRX)return t;return t.replace(GRX,m=>{const k=GMAP[m.toLowerCase()];if(!k||seen.has(k))return m;seen.add(k);return `<button class="gl" data-g="${k}">${m}</button>`});}
+
+function pop(html){$('#popc').innerHTML=html;$('#pop').hidden=false;$('#popx').focus();}
+function popGl(k){pop(`<h4>${k}</h4><div class="k">Glossário</div><p>${R.gl[k]}</p>`);}
+function popTool(k){const t=R.fer[k];pop(`<h4>${t.n}</h4><div class="k">${t.tipo} · ${t.prio}</div><p>${t.d}</p><p class="tip"><b>Dica:</b> ${t.dica}</p>`);}
+$('#popx').addEventListener('click',()=>$('#pop').hidden=true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#pop').hidden=true;$('#ov').hidden=true;}});
+document.addEventListener('click',e=>{const g=e.target.closest('.gl');if(g){e.preventDefault();popGl(g.dataset.g);return;}
+  const t=e.target.closest('[data-tool]');if(t){popTool(t.dataset.tool);return;}
+  if(!$('#pop').hidden&&!e.target.closest('#pop'))$('#pop').hidden=true;});
+
+/* início */
+function home(){
+  const cs=[...new Set(D.map(d=>d.cat))],mx=Math.max(...cs.map(c=>D.filter(d=>d.cat===c).length));
+  const hw=D.filter(d=>d.type==='HW').length,sw=D.length-hw;
+  const dif=[1,2,3].map(n=>D.filter(d=>d.dif===n).length);
+  const fc={};D.forEach(d=>(d.fer||[]).forEach(f=>fc[f]=(fc[f]||0)+1));
+  const top=Object.entries(fc).sort((a,b)=>b[1]-a[1]).slice(0,8),tm=top[0][1];
+  $('#stats').innerHTML=`
+  <div class="stat"><h3>${D.length} fichas em ${cs.length} categorias</h3><p class="s">Quantidade de diagnósticos por área.</p><div class="hb">${cs.map(c=>{const n=D.filter(d=>d.cat===c).length;return `<span>${c}</span><span class="tr"><i style="width:${n/mx*100}%;background:var(--sw)"></i></span><span class="v">${n}</span>`}).join('')}</div></div>
+  <div class="stat"><h3>Hardware ou software?</h3><p class="s">Saber o lado do problema já corta metade das hipóteses.</p>
+    <div class="split"><div style="flex:${hw};background:var(--hw)">Hardware ${hw}</div><div style="flex:${sw};background:var(--sw)">Software ${sw}</div></div>
+    <h3 style="margin-top:22px">Dificuldade</h3><p class="s">Básica: qualquer técnico. Intermediária: exige método. Avançada: risco ou ferramenta especial.</p>
+    <div class="hb">${dif.map((n,i)=>`<span>${DIF[i+1]}</span><span class="tr"><i style="width:${n/Math.max(...dif)*100}%;background:${['#2b8a3e','#f2b705','#c92a2a'][i]}"></i></span><span class="v">${n}</span>`).join('')}</div></div>
+  <div class="stat"><h3>Ferramentas que mais aparecem</h3><p class="s">Em quantas fichas cada ferramenta é usada. Comece a montar a bancada por estas.</p><div class="hb">${top.map(([k,n])=>`<span>${R.fer[k].n.split(' (')[0]}</span><span class="tr"><i style="width:${n/tm*100}%;background:var(--yel)"></i></span><span class="v">${n}</span>`).join('')}</div></div>`;
+  $('#cats').innerHTML=cs.map(c=>{const d=D.find(x=>x.cat===c);return `<a href="#cat-${slug(c)}"><span class="ic"><svg viewBox="0 0 320 220">${A[d.art]}</svg></span><span><strong>${c}</strong><small>${D.filter(x=>x.cat===c).length} fichas</small></span></a>`}).join('');
+}
+
+/* diagnósticos */
+const idx=$('#idx'),sheet=$('#sheet');
+function list(){
+  const r=D.filter(d=>(filt==='all'||d.type===filt)&&(!cat||d.cat===cat)&&(!q||hay(d).includes(norm(q))));
+  const c=cur();let last='';
+  $('#cnt').textContent=`${r.length} de ${D.length} fichas`;
+  idx.innerHTML=r.length?r.map(d=>{const h=d.cat!==last?`<h4>${d.cat}</h4>`:'';last=d.cat;
+    return h+`<a href="#${d.id}" aria-current="${d===c}"><span class="n">${d.id.slice(1)}</span><span class="t">${d.title}</span><span class="tag ${d.type}">${d.type}</span></a>`}).join(''):`<div class="empty">Nenhuma ficha encontrada. Tente “fonte”, “RAM” ou “DNS”.</div>`;
+  const a=idx.querySelector('[aria-current=true]');if(a)a.scrollIntoView({block:'nearest'});
+}
+function show(){
+  const d=cur(),i=D.indexOf(d),done=store.get('diag-'+d.id),p=D[i-1],n=D[i+1],seen=new Set();
+  const pips=[1,2,3].map(k=>`<i class="${k<=d.dif?'on':''}"></i>`).join('');
+  sheet.innerHTML=`
+  <div class="head"><div class="head-t">
+    <div class="meta"><span>Diagnóstico ${d.id.slice(1)}</span>·<span>${d.cat}</span><span class="tag ${d.type}">${d.type==='HW'?'HARDWARE':'SOFTWARE'}</span></div>
+    <h2>${d.title}</h2><p class="sub">${d.sub}</p>
+    <div class="facts"><span class="fact">Dificuldade <span class="pips">${pips}</span><b>${DIF[d.dif]}</b></span><span class="fact">Tempo <b>${d.t}</b></span></div>
+    <div><button class="btn pri" id="sh">Resumo em imagem</button></div></div>
+    <div class="art" aria-hidden="true"><svg viewBox="0 0 320 220">${A[d.art]}</svg></div></div>
+  <div class="sec"><h3><i>?</i>Entenda o problema</h3><div class="ex">${L(d.ex,seen)}</div></div>
+  <div class="sec"><h3><i>1</i>Sintoma observado</h3><ul class="sym">${d.sym.map(s=>`<li><span>${L(s,seen)}</span></li>`).join('')}</ul></div>
+  <div class="sec"><h3><i>2</i>Possíveis causas</h3><p class="lead">Frequência relativa típica em bancada. A mais comum vem destacada.</p><div class="cz">${d.cz.map(c=>`<div class="czr ${c[1]}"><span>${L(c[0],seen)}</span><span class="tr ${F[c[1]][1]}"><i style="width:${F[c[1]][2]}%"></i><span>${F[c[1]][0]}</span></span></div>`).join('')}</div></div>
+  <div class="sec"><h3><i>3</i>Fluxograma de testes</h3><p class="lead">Siga de cima para baixo. A seta diz o que concluir; se o teste não resolver, desça para o próximo. Toque no número para marcar como feito.</p>
+    <div class="prog"><div class="bar"><span id="pb"></span></div><span id="pt"></span><button class="btn" id="rs" style="min-height:36px">Limpar</button></div>
+    <ol class="fl">${d.ts.map((t,k)=>`<li class="${done.includes(k)?'done':''}"><span class="nd"><label>${k+1}<input type="checkbox" data-k="${k}" ${done.includes(k)?'checked':''} aria-label="Marcar teste ${k+1} como feito"></label></span><div class="q">${L(t[0],seen)}</div><div class="r"><span>${L(t[1],seen)}</span></div></li>`).join('')}</ol></div>
+  <div class="two"><div class="sec"><h3><i>4</i>Verificações importantes</h3><ul class="chk">${d.ck.map(s=>`<li><span>${L(s,seen)}</span></li>`).join('')}</ul></div>
+  <div class="sec"><h3><i>5</i>Observações</h3><ul class="obs">${d.ob.map(s=>`<li><span>${L(s,seen)}</span></li>`).join('')}</ul></div></div>
+  <div class="sec"><h3><i>6</i>Ferramentas para este diagnóstico</h3><p class="lead">Toque para saber para que serve cada uma.</p><div class="tools2">${(d.fer||[]).map(k=>{const t=R.fer[k];return `<button class="tool" data-tool="${k}">${ICO[t.tipo]}${t.n}</button>`}).join('')}</div></div>
+  <div class="nav">${p?`<a href="#${p.id}">← ${p.id.slice(1)} · anterior</a>`:'<span></span>'}${n?`<a href="#${n.id}">próximo · ${n.id.slice(1)} →</a>`:'<span></span>'}</div>`;
+  prog(d);
+  sheet.querySelectorAll('.fl input').forEach(el=>el.addEventListener('change',()=>{
+    el.closest('li').classList.toggle('done',el.checked);
+    store.set('diag-'+d.id,[...sheet.querySelectorAll('.fl input:checked')].map(x=>+x.dataset.k));prog(d);}));
+  $('#rs').addEventListener('click',()=>{store.set('diag-'+d.id,[]);show();});
+  $('#sh').addEventListener('click',()=>resumo(d));
+}
+function prog(d){const c=sheet.querySelectorAll('.fl input:checked').length;$('#pb').style.width=(c/d.ts.length*100)+'%';$('#pt').textContent=`${c} de ${d.ts.length} testes`;}
+function share(d){
+  const m=d.cz.find(c=>c[1]==='m');
+  $('#card').innerHTML=`<div class="ch"><small>Ficha ${d.id.slice(1)} · ${d.cat} · ${d.type==='HW'?'Hardware':'Software'}</small><h3>${d.title}</h3></div>
+  <div class="cb"><div><h5>O QUE SE OBSERVA</h5><ul>${d.sym.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+  <div><h5>CAUSA MAIS PROVÁVEL</h5><div class="likely">${m[0]}</div></div>
+  <div><h5>COMECE POR</h5><ol>${d.ts.slice(0,3).map(t=>`<li><b>${t[0]}</b><br>${t[1]}</li>`).join('')}</ol></div>
+  <div><h5>ATENÇÃO</h5><div class="warn">${d.ob[0]}</div></div></div>
+  <div class="cf"><span>Diagnósticos de bancada</span><span>Dificuldade ${DIF[d.dif].toLowerCase()} · ${d.t}</span></div>`;
+  $('#ov').hidden=false;$('#ovx').focus();
+}
+$('#ovx').addEventListener('click',()=>$('#ov').hidden=true);
+$('#ov').addEventListener('click',e=>{if(e.target.id==='ov')$('#ov').hidden=true;});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim();list();});
+$('#cat').addEventListener('change',e=>{cat=e.target.value;list();});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));list();}));
+
+/* glossário */
+function glList(){const t=norm($('#gq').value.trim());
+  $('#glist').innerHTML=Object.keys(R.gl).sort((a,b)=>a.localeCompare(b,'pt')).filter(k=>!t||norm(k+' '+R.gl[k]).includes(t)).map(k=>`<div><h4>${k}</h4><p>${R.gl[k]}</p></div>`).join('')||'<p>Nenhum termo encontrado.</p>';}
+$('#gq').addEventListener('input',glList);
+
+const QT=[
+["Não liga, nada acende","Tomada, cabo e interruptor da fonte","Teste do clipe ou testador ATX","Ligar pelos pinos PWR_SW","d001"],
+["Liga e desliga em 1–2 s","Conector EPS da CPU","Configuração mínima fora do gabinete","Outra fonte","d002"],
+["Liga, mas sem vídeo","Entrada do monitor e cabo na placa dedicada","LEDs ou bipes de diagnóstico","Um pente por vez, contatos limpos","d010"],
+["Bipes ou LED DRAM","Reencaixar os pentes","Um pente no slot indicado (A2)","Limpar CMOS e iniciar sem XMP","d028"],
+["LED CPU ou código POST fixo","Conector EPS","Versão mínima de BIOS para a CPU","Inspecionar o soquete","d050"],
+["Tela azul ao iniciar","Anotar código e arquivo .sys","Modo de Segurança pelo WinRE","Desfazer último driver ou atualização","d075"],
+["Travamentos aleatórios","Desativar XMP/EXPO","MemTest86","Eventos WHEA no Visualizador","d030"],
+["Desliga em jogos ou carga","Temperaturas no HWiNFO","Limpeza e pasta térmica","Testar outra fonte","d020"],
+["Lento em tudo","Gargalo no Gerenciador de Tarefas","Inicialização e espaço livre","Saúde do disco (SMART)","d097"],
+["“No bootable device”","Disco aparece na BIOS?","Trocar cabo e porta","Ordem e modo de boot (UEFI/Legacy)","d036"],
+["Loop de Reparo Automático","Desinstalar atualizações no WinRE","chkdsk na letra correta","bcdboot para recriar o boot","d089"],
+["Erro 0xc000000f / 0xc0000225","Remover discos e pendrives extras","Reparo de Inicialização","bcdboot com a partição EFI","d090"],
+["Artefatos na imagem","Aparecem já na BIOS?","Trocar cabo e porta","Temperatura da GPU e driver limpo (DDU)","d011"],
+["Tela pisca, driver recuperado","Eventos “Display” no Visualizador","Cabo DP/HDMI certificado","DDU e driver estável","d012"],
+["Conectado, sem internet","Outro aparelho navega?","ipconfig /all (IP 169.254?)","ping IP x ping nome (DNS)","d113"],
+["Sem Wi-Fi","Modo avião e adaptador habilitado","Driver do fabricante","Redefinição de rede","d112"],
+["Sem som","Saída selecionada no ícone de som","Caixas e conector verde","Driver do fabricante da placa","d066"],
+["Nenhuma USB funciona","Teclado funciona na BIOS?","Reinstalar controladores USB","Tirar da tomada por alguns minutos","d063"],
+["Disco RAW / pede formatação","Não formatar","Outro cabo e adaptador","SMART e TestDisk","d043"],
+["Hora e BIOS voltam ao padrão","Medir a CR2032","Trocar a bateria","Posição do jumper CLR_CMOS","d047"],
+["Pede chave do BitLocker","Anotar o ID da chave","Conta do cliente: aka.ms/myrecoverykey","Desfazer mudança recente","d092"],
+["Arquivos sequestrados","Desconectar da rede","Isolar discos e backups","Identificar a variante","d086"]];
+const PV=[
+["Recebimento",["Registrar o defeito com as palavras do cliente","Anotar marca, modelo, número de série e acessórios recebidos","Fotografar o estado físico externo","Confirmar se há dados importantes e se o backup está autorizado","Combinar senha de acesso ou presença do cliente","Ligar e registrar o estado inicial antes de qualquer intervenção"]],
+["Segurança e preparo",["Desligar e retirar da tomada","Usar pulseira antiestática ou tocar no chassi","Separar parafusos por etapa em bandeja","Fotografar a posição dos cabos antes de desconectar"]],
+["Limpeza",["Ar comprimido nos dissipadores, travando as ventoinhas","Limpar ou lavar os filtros de poeira","Limpar a fonte pela grade externa, sem abrir","Limpar contatos da RAM com borracha branca, se houver falha","Limpar gabinete externo e portas"]],
+["Refrigeração",["Trocar pasta térmica quando antiga ou com temperatura alta","Confirmar cooler firme e com pressão uniforme","Conferir se todas as ventoinhas giram","Conferir fluxo de ar: entrada na frente/baixo, saída atrás/cima","Water cooler: bomba ativa e mangueiras sem dobras","Registrar temperaturas em repouso e em carga"]],
+["Energia e conexões",["Conectores 24 pinos, EPS e PCIe firmes","Cabos sem dobras, cortes ou derretimento","Medir a bateria CMOS (CR2032)","Conferir tensões da fonte sob carga","Organizar cabos sem bloquear o fluxo de ar"]],
+["Hardware e estabilidade",["Ler o SMART de todos os discos","MemTest86 se houver queixa de instabilidade","Teste de estresse de CPU e GPU por 10 a 15 minutos","Conferir XMP/EXPO e dual channel","Atualizar BIOS apenas se necessário, com energia estável"]],
+["Sistema",["Instalar as atualizações do Windows","Atualizar drivers de chipset e vídeo","Manter um só antivírus e fazer varredura completa","Revisar programas de inicialização","Garantir ao menos 15% de espaço livre no disco do sistema","Rodar DISM e sfc se houver erros","Criar ponto de restauração ao final"]],
+["Entrega",["Testar o defeito relatado e confirmar a solução","Testar USB, áudio, rede e vídeo","Conferir data e hora","Remover ferramentas e arquivos temporários do técnico","Registrar o que foi feito e as peças trocadas","Orientar o cliente sobre limpeza periódica e backup"]]];
+
+const PK='preventiva-v1',pTotal=PV.reduce((a,g)=>a+g[1].length,0);
+$('#qtb').innerHTML=QT.map(r=>`<tr><td>${r[0]}</td><td data-l="1º teste"><b>1</b>${r[1]}</td><td data-l="2º teste"><b>2</b>${r[2]}</td><td data-l="3º teste"><b>3</b>${r[3]}</td><td><a href="#${r[4]}">Ficha ${r[4].slice(1)} →</a></td></tr>`).join('');
+function pvRender(){const st=store.get(PK);
+  $('#pvl').innerHTML=PV.map((g,i)=>`<div class="grp"><h3>${g[0]}<small id="pg${i}"></small></h3>${g[1].map((t,j)=>{const k=i+'.'+j;return `<label><input type="checkbox" data-k="${k}" ${st.includes(k)?'checked':''}><span>${t}</span></label>`}).join('')}</div>`).join('');pvProg();}
+function pvProg(){const st=[...document.querySelectorAll('#pvl input:checked')].map(x=>x.dataset.k);
+  PV.forEach((g,i)=>{$('#pg'+i).textContent=`${st.filter(k=>k.startsWith(i+'.')).length}/${g[1].length}`});
+  $('#ppb').style.width=(st.length/pTotal*100)+'%';$('#ppt').textContent=`${st.length} de ${pTotal}`;return st;}
+$('#pvl').addEventListener('change',()=>{store.set(PK,pvProg());$('#pmsg').textContent='';});
+let armed=0;
+$('#preset').addEventListener('click',e=>{if(!armed){armed=1;e.target.textContent='Confirmar: limpar tudo';setTimeout(()=>{armed=0;e.target.textContent='Novo atendimento'},4000);return;}
+  armed=0;e.target.textContent='Novo atendimento';store.set(PK,[]);pvRender();$('#pmsg').textContent='Checklist limpo para um novo atendimento.';});
+$('#pcopy').addEventListener('click',()=>{const st=store.get(PK),d=new Date();
+  const txt=`MANUTENÇÃO PREVENTIVA – ${d.toLocaleDateString('pt-BR')}\n`+PV.map((g,i)=>`\n${g[0].toUpperCase()}\n`+g[1].map((t,j)=>`[${st.includes(i+'.'+j)?'x':' '}] ${t}`).join('\n')).join('\n')+`\n\nConcluído: ${st.length} de ${pTotal} itens.`;
+  navigator.clipboard.writeText(txt).then(()=>{$('#pmsg').textContent='Resumo copiado. Cole no relatório ou na mensagem ao cliente.'}).catch(()=>{$('#pmsg').textContent='Não foi possível copiar automaticamente neste navegador.'});});
+pvRender();
+
+
+/* compatibilidade */
+const PL=[
+{id:"am5",n:"AMD AM5",ram:["DDR5"],d:"Soquete LGA da AMD desde 2022. A AMD confirmou suporte até 2029 e a compatibilidade dos futuros Zen 6 de desktop.",
+ cpu:[["r7000","Ryzen 7000 (Zen 4)"],["r8000","Ryzen 8000G (Zen 4 com vídeo)"],["r9000","Ryzen 9000 (Zen 5)"],["zen6","Próxima geração Zen 6 (anunciada)"]],
+ ch:[["a6","A620 / B650 / B650E / X670 / X670E (série 600)"],["a8","B850 / X870 / X870E (série 800)"]],
+ m:{r7000:{a6:"ok",a8:"ok"},r8000:{a6:"bios",a8:"ok"},r9000:{a6:"bios",a8:"ok"},zen6:{a6:"futuro",a8:"futuro"}}},
+{id:"am4",n:"AMD AM4",ram:["DDR4"],d:"Soquete PGA (pinos no processador) de 2017 a 2022. Enorme base instalada; o suporte depende muito da versão da BIOS.",
+ cpu:[["r12","Ryzen 1000 / 2000"],["r3","Ryzen 3000 (Zen 2)"],["r5","Ryzen 5000 (Zen 3)"]],
+ ch:[["c3","A320 / B350 / X370 (série 300)"],["c4","B450 / X470 (série 400)"],["c52","A520 / B550"],["x570","X570"]],
+ m:{r12:{c3:"ok",c4:"ok",c52:"no",x570:"parcial"},r3:{c3:"bios",c4:"bios",c52:"ok",x570:"ok"},r5:{c3:"bios",c4:"bios",c52:"bios",x570:"bios"}}},
+{id:"l1851",n:"Intel LGA1851",ram:["DDR5"],d:"Plataforma Intel atual (desde 2024), para Core Ultra 200S. Somente DDR5. Será sucedida pelo LGA1954.",
+ cpu:[["cu200","Core Ultra 200S (lançamento)"],["cu200r","Core Ultra 200S posteriores (refresh)"]],
+ ch:[["s800","Z890 / B860 / H810 (série 800)"]],
+ m:{cu200:{s800:"ok"},cu200r:{s800:"bios"}}},
+{id:"l1700",n:"Intel LGA1700",ram:["DDR4","DDR5"],d:"12ª a 14ª geração Core. Cada placa aceita DDR4 ou DDR5, nunca as duas: confira o modelo exato.",
+ cpu:[["g12","Core 12ª geração"],["g13","Core 13ª geração"],["g14","Core 14ª geração"]],
+ ch:[["s600","H610 / B660 / H670 / Z690 (série 600)"],["s700","B760 / H770 / Z790 (série 700)"]],
+ m:{g12:{s600:"ok",s700:"ok"},g13:{s600:"bios",s700:"ok"},g14:{s600:"bios",s700:"bios"}}},
+{id:"l1200",n:"Intel LGA1200",ram:["DDR4"],d:"10ª e 11ª geração Core (2020–2021). Ainda comum em manutenção.",
+ cpu:[["g10","Core 10ª geração"],["g11","Core 11ª geração"]],
+ ch:[["s4a","H410 / B460"],["s4b","H470 / Z490"],["s5","H510 / B560 / H570 / Z590 (série 500)"]],
+ m:{g10:{s4a:"ok",s4b:"ok",s5:"ok"},g11:{s4a:"no",s4b:"bios",s5:"ok"}}}];
+const VT={ok:["✓","Compatível","Funciona com a BIOS de fábrica na maioria das placas."],bios:["!","Compatível com BIOS atualizada","Confira no site da placa a versão mínima. Atualize antes de instalar o processador novo, ou use o Flashback."],no:["×","Incompatível","Esse chipset não suporta essa geração, mesmo cabendo no soquete."],parcial:["!","Parcialmente compatível","Ryzen 2000 funciona em X570; Ryzen 1000 não tem suporte oficial. Confira a lista de CPUs da placa."],futuro:["i","Anunciado, ainda não confirmado por placa","A AMD confirmou o Zen 6 de desktop no AM5. Quando lançar, será preciso BIOS nova; confira a lista de cada fabricante."]};
+function cFill(){const p=PL.find(x=>x.id===$('#cPl').value);
+  $('#cCpu').innerHTML=p.cpu.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');
+  $('#cCh').innerHTML=p.ch.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');cRes();}
+function cRes(){const p=PL.find(x=>x.id===$('#cPl').value),cp=$('#cCpu').value,ch=$('#cCh').value,ram=$('#cRam').value;
+  let v=p.m[cp][ch];const ramOk=p.ram.includes(ram);const vt=VT[v];
+  const fin=!ramOk?'no':v;const fv=VT[fin];
+  $('#cRes').innerHTML=`<div class="verd ${fin}"><span>${fv[0]}</span>${fv[1]}</div>
+  <div><div class="rrow"><b>Processador × placa</b><span><strong>${vt[1]}.</strong> ${vt[2]}</span></div>
+  <div class="rrow"><b>Memória</b><span>${ramOk?`<strong>${ram} compatível.</strong>`:`<strong>${ram} não serve.</strong>`} ${p.id==='l1700'?'Nesta plataforma, cada placa aceita só DDR4 ou só DDR5: confira no modelo exato.':`A plataforma ${p.n} usa somente ${p.ram.join(' e ')}.`}</span></div>
+  <div class="rrow"><b>Não esqueça</b><span>Fonte com potência e conector EPS adequados, cooler com suporte para o soquete e lista oficial de CPUs da placa (CPU support list).</span></div></div>`;}
+$('#cPl').innerHTML=PL.map(p=>`<option value="${p.id}">${p.n}</option>`).join('');
+['#cPl'].forEach(s=>$(s).addEventListener('change',cFill));['#cCpu','#cCh','#cRam'].forEach(s=>$(s).addEventListener('change',cRes));
+$('#cRam').value='DDR5';cFill();
+$('#cPlat').innerHTML=PL.map(p=>`<div><h4>${p.n}</h4>${p.ram.map(r=>`<span class="bd">${r}</span>`).join('')}<span class="bd">${p.cpu.length} famílias</span><p>${p.d}</p></div>`).join('')+`<div><h4>Intel LGA1954 (próximo)</h4><span class="bd">DDR5</span><span class="bd">placas série 900</span><p>Novo soquete para os Core Ultra 400 “Nova Lake”, com lançamento esperado para o início de 2027. Não será compatível com placas LGA1851.</p></div>`;
+
+/* ferramentas */
+let fp='';
+function fList(){const uses={};D.forEach(d=>(d.fer||[]).forEach(f=>(uses[f]=uses[f]||[]).push(d)));
+  const order={Essencial:0,Recomendada:1,'Avançada':2};
+  const ks=Object.keys(R.fer).filter(k=>!fp||R.fer[k].prio===fp||R.fer[k].tipo===fp).sort((a,b)=>order[R.fer[a].prio]-order[R.fer[b].prio]||(uses[b]||[]).length-(uses[a]||[]).length);
+  $('#fgrid').innerHTML=ks.map(k=>{const t=R.fer[k],u=uses[k]||[];return `<div class="fcard"><h4>${ICO[t.tipo]}${t.n}</h4><div class="bds"><span class="bd ${t.prio}">${t.prio}</span><span class="bd">${t.tipo}</span><span class="bd">usada em ${u.length} fichas</span></div><p>${t.d}</p><p class="tip"><b>Dica:</b> ${t.dica}</p>${u.length?`<details><summary>Ver as fichas</summary>${u.map(d=>`<a href="#${d.id}">${d.id.slice(1)} · ${d.title}</a>`).join('')}</details>`:''}</div>`}).join('');}
+document.querySelectorAll('#fseg button').forEach(b=>b.addEventListener('click',()=>{fp=b.dataset.p;document.querySelectorAll('#fseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));fList();}));
+
+
+/* limpeza */
+const AP=[
+["s","Recomendado remover",[
+["Microsoft.BingNews","Notícias (Microsoft Start)","Feed de notícias com anúncios."],
+["Microsoft.BingWeather","Clima","Previsão do tempo; o navegador substitui."],
+["Microsoft.BingSearch","Pesquisa do Bing","App de pesquisa web separado."],
+["Microsoft.Getstarted","Dicas","Tutoriais do Windows."],
+["Microsoft.MicrosoftOfficeHub","Microsoft 365 (Office) – atalho","Só um atalho para a loja do Office; não é o Office instalado."],
+["Microsoft.MicrosoftSolitaireCollection","Microsoft Solitaire Collection","Jogos de paciência com anúncios."],
+["Microsoft.WindowsFeedbackHub","Hub de Comentários","Envio de feedback à Microsoft."],
+["Microsoft.ZuneVideo","Filmes e TV","Player antigo; o Media Player substitui."],
+["Microsoft.People","Pessoas","App de contatos legado."],
+["Microsoft.WindowsMaps","Mapas","Mapas offline pouco usados."],
+["Microsoft.MixedReality.Portal","Portal de Realidade Mista","Só para óculos de realidade mista."],
+["Microsoft.549981C3F5F10","Cortana","Assistente descontinuado."],
+["Microsoft.SkypeApp","Skype","Serviço encerrado pela Microsoft."],
+["Microsoft.Windows.DevHome","Dev Home","Painel para desenvolvedores."]]],
+["a","Avalie com o cliente",[
+["MicrosoftWindows.Client.WebExperience","Widgets","Painel de notícias e clima na barra de tarefas."],
+["Microsoft.OutlookForWindows","Novo Outlook","Cliente de e-mail que substituiu o app Email."],
+["MSTeams","Microsoft Teams (pessoal)","Pode ser usado para chamadas de trabalho."],
+["Microsoft.Copilot","Copilot","Assistente de IA da Microsoft."],
+["Clipchamp.Clipchamp","Clipchamp","Editor de vídeo."],
+["Microsoft.Todos","Microsoft To Do","Lista de tarefas sincronizada."],
+["Microsoft.PowerAutomateDesktop","Power Automate","Automação de tarefas."],
+["Microsoft.YourPhone","Vincular ao Celular","Integração com o celular."],
+["MicrosoftCorporationII.MicrosoftFamily","Family Safety","Controle parental."],
+["Microsoft.GamingApp","App Xbox","Necessário para PC Game Pass."],
+["Microsoft.XboxGamingOverlay","Xbox Game Bar","Gravação de tela e sobreposição em jogos (Win+G)."],
+["Microsoft.GetHelp","Obter Ajuda","Usado pelas soluções de problemas do Windows 11."]]],
+["t","Apps e jogos de terceiros (patrocinados)",[
+["*king.com*","Candy Crush e jogos King","Jogos instalados por promoção."],
+["*SpotifyAB*","Spotify (pré-instalado)","Pode ser reinstalado pela Store se o cliente usar."],
+["*Disney*","Disney+","App de streaming pré-instalado."],
+["*Facebook*","Facebook / Instagram","Apps de redes sociais pré-instalados."],
+["*TikTok*","TikTok","App pré-instalado em alguns PCs."],
+["*LinkedIn*","LinkedIn","App de rede profissional."]]]];
+const KEEP=[["Microsoft Store","Sem ela, nada mais se reinstala pela loja."],["Instalador de Aplicativo (winget)","Necessário para winget e para instalar pacotes .appx/.msix."],["Segurança do Windows","Interface do antivírus e do firewall."],["Microsoft Edge e WebView2","Muitos programas e o próprio Windows usam o motor do Edge."],["Bibliotecas VCLibs, UI.Xaml e .NET Native","Base de outros apps; removê-las quebra aplicativos."],["Componentes de identidade Xbox","Jogos da Store e do Game Pass dependem deles para login."],["Calculadora, Bloco de Notas, Paint, Fotos, Ferramenta de Captura","Leves e esperados pelo usuário."],["Terminal e PowerShell","Você vai precisar deles para manutenção."]];
+function apRender(){$('#apg').innerHTML=AP.map(([k,t,l])=>`<h4><span class="pill ${k}">${k==='s'?'seguro':k==='a'?'avaliar':'terceiros'}</span>${t}</h4><div class="row"><button class="btn" style="min-height:34px" data-all="${k}">Marcar todos</button><button class="btn" style="min-height:34px" data-none="${k}">Desmarcar</button></div>`+l.map(a=>`<label><input type="checkbox" data-g="${k}" value="${a[0]}" ${k!=='a'?'checked':''}><span>${a[1]}<small>${a[2]}</small></span></label>`).join('')).join('');}
+function scrGen(){const sel=[...document.querySelectorAll('#apg input:checked')].map(x=>x.value),all=document.querySelector('input[name=sc]:checked').value==='all';
+  const L=[`# Limpeza pós-instalação do Windows`,`# Gerado em ${new Date().toLocaleDateString('pt-BR')} – Diagnósticos de bancada`,`# Execute no PowerShell aberto como Administrador.`,`# Leia a lista antes de executar. Para desfazer, use o ponto de restauração`,`# ou reinstale o app pela Microsoft Store.`,``];
+  if($('#xRp').checked)L.push(`# 1) Ponto de restauração (o Windows permite 1 a cada 24 h por padrão)`,`Enable-ComputerRestore -Drive "$env:SystemDrive\\"`,`Checkpoint-Computer -Description "Antes da limpeza" -RestorePointType MODIFY_SETTINGS`,``);
+  if(sel.length){L.push(`# 2) Aplicativos selecionados (${sel.length})`,`$apps = @(`,sel.map(a=>`    '${a}'`).join(",\n"),`)`,``,`foreach ($app in $apps) {`,`    Write-Host "Removendo $app" -ForegroundColor Cyan`);
+    if(all)L.push(`    Get-AppxPackage -AllUsers -Name $app | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue`,`    Get-AppxProvisionedPackage -Online | Where-Object DisplayName -like $app |`,`        Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null`);
+    else L.push(`    Get-AppxPackage -Name $app | Remove-AppxPackage -ErrorAction SilentlyContinue`);
+    L.push(`}`,``);}
+  if($('#xSg').checked)L.push(`# 3) Impede a instalação automática de apps sugeridos (usuário atual)`,`#    Desfazer: troque /d 0 por /d 1`,`reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" /v SilentInstalledAppsEnabled /t REG_DWORD /d 0 /f`,``);
+  if($('#xWd').checked)L.push(`# 4) Desativa os Widgets por política (todos os usuários)`,`#    Desfazer: reg delete "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh" /v AllowNewsAndInterests /f`,`reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh" /v AllowNewsAndInterests /t REG_DWORD /d 0 /f`,``);
+  L.push(`Write-Host "Concluído. Reinicie o computador e teste Iniciar, Store e Windows Update." -ForegroundColor Green`);
+  $('#scr').textContent=L.join('\n');$('#smsg').textContent='';}
+function copyText(t,msgEl){navigator.clipboard.writeText(t).then(()=>{msgEl.textContent='Copiado.'}).catch(()=>{msgEl.textContent='Selecione o texto e copie manualmente.'});}
+const CM=[
+["Criar ponto de restauração","Ativa a Proteção do Sistema no disco C: e cria um ponto. Faça isso antes de qualquer limpeza.",0,`Enable-ComputerRestore -Drive "$env:SystemDrive\\"\nCheckpoint-Computer -Description "Antes da limpeza" -RestorePointType MODIFY_SETTINGS`,"Para voltar: rstrui.exe e escolha o ponto “Antes da limpeza”."],
+["Listar apps da Store instalados","Mostra o nome técnico de cada app, que é o nome usado nos comandos de remoção. Só lê; não altera nada.",0,`Get-AppxPackage | Select-Object Name, Version | Sort-Object Name`,"Não altera o sistema."],
+["Listar tudo com o winget","Lista programas tradicionais e apps da Store com o ID do winget. Bom para achar o Office de teste e programas do fabricante.",0,`winget list`,"Não altera o sistema."],
+["Remover um app só do usuário atual","Troque o nome entre asteriscos pelo app desejado (veja a listagem). O asterisco aceita parte do nome.",1,`Get-AppxPackage *BingNews* | Remove-AppxPackage`,"Reinstale pela Microsoft Store pesquisando o nome do app."],
+["Remover de todos os usuários e de contas futuras","Remove o app instalado e o pacote provisionado, para que não volte em contas novas.",1,`Get-AppxPackage -AllUsers *BingNews* | Remove-AppxPackage -AllUsers\nGet-AppxProvisionedPackage -Online | Where-Object DisplayName -like "*BingNews*" | Remove-AppxProvisionedPackage -Online`,"Reinstale pela Microsoft Store. O pacote provisionado só volta com atualização de recurso ou reinstalação."],
+["Desinstalar programa pelo winget","Use o ID exato mostrado em winget list. Serve para programas tradicionais e apps de fabricantes.",1,`winget uninstall --id ID_DO_PROGRAMA`,"Reinstale com: winget install --id ID_DO_PROGRAMA"],
+["Remover o OneDrive","Desinstala o cliente do OneDrive. Antes, confirme que todos os arquivos estão baixados no PC: arquivos “somente online” ficam só na nuvem.",1,`winget uninstall --id Microsoft.OneDrive`,"Reinstale com: winget install --id Microsoft.OneDrive"],
+["Desativar Widgets por política","Desliga o painel de Widgets para todos os usuários sem remover o pacote. Alternativa simples: Configurações > Personalização > Barra de tarefas > Widgets.",0,`reg add "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh" /v AllowNewsAndInterests /t REG_DWORD /d 0 /f`,`reg delete "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh" /v AllowNewsAndInterests /f`],
+["Bloquear apps sugeridos automáticos","Impede que o Windows instale sozinho apps patrocinados para o usuário atual. Complementa: Configurações > Personalização > Iniciar > desligar recomendações e dicas.",0,`reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager" /v SilentInstalledAppsEnabled /t REG_DWORD /d 0 /f`,"Repita o comando com /d 1 no lugar de /d 0."],
+["Limpar componentes antigos do Windows","Remove versões substituídas de componentes do sistema (pasta WinSxS) e libera espaço após atualizações.",1,`DISM /Online /Cleanup-Image /StartComponentCleanup`,"Não tem desfazer: depois disso, atualizações antigas já substituídas não podem mais ser desinstaladas."],
+["Remover o Microsoft 365 de teste (Office)","PCs de fábrica trazem o Office em teste em vários idiomas. Não é comando: vá em Configurações > Aplicativos > Aplicativos instalados e desinstale cada “Microsoft 365 – idioma”. Se travar, use a ferramenta oficial de desinstalação do Office da Microsoft.",1,`winget list "Microsoft 365"`,"Reinstale pelo site office.com com a conta do cliente, se ele tiver licença."]];
+const TL=[
+["Win11Debloat (Raphire)","Script gratuito e de código aberto (licença MIT) com interface. Remove apps, desativa telemetria, anúncios e sugestões e personaliza o Windows 10 e 11. Mostra prévia do que será feito e permite desfazer as alterações.",1,"Baixe o ZIP da versão mais recente na página de Releases do GitHub (github.com/Raphire/Win11Debloat), extraia e execute o Run.bat como administrador.","Desmarque a opção aplicada na própria interface ou reinstale os apps pela Store."],
+["WinUtil (Chris Titus Tech)","Utilitário de código aberto que reúne instalação de programas, ajustes (tweaks), correções e controle de atualizações. Também abre o O&amp;O ShutUp10++ e permite exportar uma configuração para repetir em outros PCs.",1,`irm "https://christitus.com/win" | iex`,"Na aba Tweaks há opção de desfazer; prefira os ajustes “Standard”. Evite os avançados sem saber o efeito."],
+["O&amp;O ShutUp10++","Programa gratuito e portátil focado em privacidade e telemetria. Lista cada ajuste com explicação e recomendação colorida.",0,"Baixe no site oficial da O&amp;O Software e use Ações > Aplicar somente as configurações recomendadas.","Ações > Desfazer todas as alterações. Oferece criar ponto de restauração."],
+["Política oficial da Microsoft","No Windows 11 Enterprise e Education (25H2 e, desde 2026, também 24H2), a política “Remover pacotes padrão da Microsoft Store do sistema” remove apps selecionados de forma suportada, via Diretiva de Grupo ou Intune.",0,"gpedit.msc > Configuração do Computador > Modelos Administrativos > Componentes do Windows > Implantação de Pacote de Aplicativos.","Desmarque os apps na política ou desative-a."],
+["Windows modificado (tiny11 e similares)","ISOs alteradas por terceiros vêm “enxutas”, mas podem perder atualizações, segurança e suporte, e você não sabe exatamente o que foi mudado. Não use em PCs de clientes.",2,"Não recomendado.","Exige reinstalar o Windows original."]];
+const RK=["Risco baixo","Risco médio","Risco alto"];
+apRender();scrGen();
+$('#apg').addEventListener('change',scrGen);
+$('#apg').addEventListener('click',e=>{const a=e.target.dataset.all,n=e.target.dataset.none;if(a||n){document.querySelectorAll(`#apg input[data-g="${a||n}"]`).forEach(x=>x.checked=!!a);scrGen();}});
+document.querySelectorAll('input[name=sc],#xRp,#xSg,#xWd').forEach(x=>x.addEventListener('change',scrGen));
+$('#scp').addEventListener('click',()=>copyText($('#scr').textContent,$('#smsg')));
+$('#keep').innerHTML=KEEP.map(k=>`<div><b>${k[0]}</b>${k[1]}</div>`).join('');
+const card=(c,i,p)=>`<div class="cmd"><h4>${c[0]}</h4><div class="meta2"><span class="bd r${c[2]}">${RK[c[2]]}</span></div><p>${c[1]}</p>${c[3].startsWith('irm')||!/^(Baixe|Não|gpedit|Execute)/.test(c[3])?`<pre class="code" id="${p}${i}">${c[3].replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre><div style="display:flex;gap:8px;align-items:center"><button class="btn cp" data-cp="${p}${i}">Copiar</button><span class="msg" id="m${p}${i}"></span></div>`:`<p><b>Como usar:</b> ${c[3]}</p>`}<div class="undo"><b>Desfazer:</b> ${c[4]}</div></div>`;
+$('#cmds').innerHTML=CM.map((c,i)=>card(c,i,'cm')).join('');
+$('#tools3').innerHTML=TL.map((c,i)=>card(c,i,'tl')).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b)copyText($('#'+b.dataset.cp).textContent,$('#m'+b.dataset.cp));});
+
+
+/* otimização */
+const OP=[
+["d","Diagnóstico (só leitura)",[
+["diag","Relatório de diagnóstico rápido","Sistema, memória, pentes, discos, espaço livre, inicialização, plano de energia e processos mais pesados. Não altera nada.",1,[
+'Write-Host "== Sistema e memória ==" -ForegroundColor Yellow',
+"Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, @{n='RAM_GB';e={[math]::Round($_.TotalVisibleMemorySize/1MB,1)}}, @{n='RAM_livre_GB';e={[math]::Round($_.FreePhysicalMemory/1MB,1)}} | Format-List",
+'Write-Host "== Processador ==" -ForegroundColor Yellow',
+"Get-CimInstance Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed | Format-List",
+'Write-Host "== Pentes de memória ==" -ForegroundColor Yellow',
+"Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, @{n='GB';e={$_.Capacity/1GB}}, Speed, ConfiguredClockSpeed | Format-Table -AutoSize",
+'Write-Host "== Discos ==" -ForegroundColor Yellow',
+"Get-PhysicalDisk | Select-Object FriendlyName, MediaType, BusType, HealthStatus, @{n='GB';e={[math]::Round($_.Size/1GB)}} | Format-Table -AutoSize",
+"Get-Volume | Where-Object {$_.DriveLetter -and $_.Size -gt 0} | Select-Object DriveLetter, FileSystemLabel, @{n='Livre_%';e={[math]::Round($_.SizeRemaining/$_.Size*100)}} | Format-Table -AutoSize",
+'Write-Host "== Programas na inicialização ==" -ForegroundColor Yellow',
+"Get-CimInstance Win32_StartupCommand | Select-Object Name, Location | Format-Table -AutoSize",
+'Write-Host "== Plano de energia ativo ==" -ForegroundColor Yellow',
+"powercfg /getactivescheme",
+'Write-Host "== 10 processos que mais usam memória ==" -ForegroundColor Yellow',
+"Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 10 Name, @{n='MB';e={[math]::Round($_.WorkingSet64/1MB)}} | Format-Table -AutoSize"],[]]]],
+["s","Ajustes seguros",[
+["rp","Criar ponto de restauração","Rede de segurança antes de qualquer ajuste.",1,['Enable-ComputerRestore -Drive "$env:SystemDrive\\"','Checkpoint-Computer -Description "Antes da otimização" -RestorePointType MODIFY_SETTINGS'],["Para voltar: rstrui.exe"]],
+["temp","Limpar arquivos temporários","Apaga temporários do usuário e do Windows. Arquivos em uso são ignorados.",1,['Remove-Item "$env:TEMP\\*" -Recurse -Force -ErrorAction SilentlyContinue','Remove-Item "$env:SystemRoot\\Temp\\*" -Recurse -Force -ErrorAction SilentlyContinue'],["Não há desfazer; são arquivos descartáveis."]],
+["opt","Otimizar a unidade C:","O Windows escolhe sozinho: TRIM no SSD, desfragmentação no HD.",1,['Optimize-Volume -DriveLetter C -Verbose'],["Não precisa desfazer."]],
+["ss","Ativar o Sensor de Armazenamento","Limpa automaticamente temporários e a Lixeira antiga.",1,['reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy" /v 01 /t REG_DWORD /d 1 /f'],['Desfazer: mesmo comando com /d 0 ou desligue em Configurações > Sistema > Armazenamento.']],
+["vis","Desligar transparência e animações","Deixa a interface mais ágil em PCs fracos, sem deixar as fontes feias. Vale após sair e entrar de novo na conta.",0,['reg add "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" /v EnableTransparency /t REG_DWORD /d 0 /f','reg add "HKCU\\Control Panel\\Desktop\\WindowMetrics" /v MinAnimate /t REG_SZ /d 0 /f'],['Desfazer: os mesmos comandos com /d 1.']],
+["gm","Garantir o Modo de Jogo ligado","Prioriza o jogo em execução e reduz atividades em segundo plano.",0,['reg add "HKCU\\Software\\Microsoft\\GameBar" /v AutoGameModeEnabled /t REG_DWORD /d 1 /f'],['Desfazer: mesmo comando com /d 0.']]]],
+["a","Opcionais (avalie o equipamento)",[
+["ult","Plano “Desempenho Máximo” (só desktop)","Cria e ativa o plano que mantém o processador sempre pronto. Gasta mais energia; em notebooks, prefira o perfil do fabricante. Em PCs com Suspensão Moderna o plano pode não ficar disponível.",0,['$saida = powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61','$guid = [regex]::Match($saida, "[0-9a-fA-F-]{36}").Value','if ($guid) { powercfg -setactive $guid; Write-Host "Plano ativado: $guid" } else { Write-Host "Plano não disponível neste equipamento." }'],['Desfazer: powercfg -setactive SCHEME_BALANCED']],
+["hib","Desativar a hibernação (só desktop)","Libera no disco um espaço do tamanho da RAM e desliga a Inicialização Rápida, o que também ajuda em diagnósticos. Não use em notebooks.",0,['powercfg /h off'],['Desfazer: powercfg /h on']],
+["hags","Agendamento de GPU acelerado por hardware","Pode reduzir latência em jogos com placas e drivers recentes. Exige reinício. Prefira ativar em Configurações > Sistema > Vídeo > Gráficos.",0,['reg add "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers" /v HwSchMode /t REG_DWORD /d 2 /f'],['Desfazer: mesmo comando com /d 1 e reinicie.']],
+["dism","Limpar componentes antigos do Windows","Libera espaço removendo versões substituídas da pasta WinSxS.",0,['DISM /Online /Cleanup-Image /StartComponentCleanup'],['Sem desfazer: atualizações antigas já substituídas deixam de poder ser desinstaladas.']]]]];
+function opRender(){$('#opg').innerHTML=OP.map(([k,t,l])=>`<h4><span class="pill ${k==='d'?'t':k}">${k==='d'?'leitura':k==='s'?'seguro':'avaliar'}</span>${t}</h4>`+l.map(a=>`<label><input type="checkbox" data-o="${a[0]}" ${a[3]?'checked':''}><span>${a[1]}<small>${a[2]}</small></span></label>`).join('')).join('');}
+function opGen(){const sel=new Set([...document.querySelectorAll('#opg input:checked')].map(x=>x.dataset.o));
+  const L=['# Otimização do Windows – Diagnósticos de bancada',`# Gerado em ${new Date().toLocaleDateString('pt-BR')}. Execute no PowerShell como Administrador.`,'# Cada bloco traz o comando para desfazer. Reinicie ao final.',''];let n=0;
+  OP.forEach(g=>g[2].forEach(a=>{if(!sel.has(a[0]))return;n++;L.push(`# ${n}) ${a[1]}`);a[5].forEach(u=>L.push('#    '+u));L.push(...a[4],'');}));
+  if(!n)L.push('# Nada selecionado.');else L.push('Write-Host "Concluído." -ForegroundColor Green');
+  $('#oscr').textContent=L.join('\n');$('#omsg').textContent='';}
+opRender();opGen();
+$('#opg').addEventListener('change',opGen);
+$('#ocp').addEventListener('click',()=>copyText($('#oscr').textContent,$('#omsg')));
+const MY=[["Limpador de registro deixa o PC mais rápido.","O registro não fica “pesado”. Apagar entradas não traz ganho mensurável e pode quebrar programas."],["“Liberar RAM” acelera o computador.","Memória livre é memória desperdiçada: o Windows usa a sobra como cache. Forçar a liberação faz os programas abrirem mais devagar."],["Desativar o arquivo de paginação melhora o desempenho.","Alguns programas travam sem ele, e o Windows deixa de gravar os dumps de tela azul. Deixe gerenciado pelo sistema."],["Desativar o Defender deixa o PC mais leve.","O ganho é pequeno e o risco é enorme. Se o antivírus pesa, o problema costuma ser haver dois instalados."],["Tweaks de rede reduzem o ping.","No Windows atual, os ajustes automáticos de TCP já são bons. Ping alto se resolve com cabo, rede menos congestionada e servidor mais próximo."],["Desativar serviços em massa libera recursos.","Os serviços parados quase não consomem nada. Desligar os errados quebra impressão, Bluetooth, atualizações ou a Store."],["Desfragmentar o SSD ajuda.","SSD não precisa de desfragmentação, e sim de TRIM, que o Windows faz sozinho pelo Otimizar Unidades."],["Plano Desempenho Máximo deixa qualquer PC mais rápido.","Ajuda pouco em desktops e quase nada em uso comum. Em notebooks, só aumenta o consumo e o calor."]];
+$('#myth').innerHTML=MY.map(m=>`<div><div class="m">${m[0]}</div><div class="f">${m[1]}</div></div>`).join('');
+const OC=[
+["Relatório de energia","Analisa o PC por 60 segundos e gera um relatório HTML com problemas de economia de energia, dispositivos que impedem a suspensão e configurações ineficientes.",0,`powercfg /energy /output "$env:USERPROFILE\\Desktop\\energia.html"`,"Só gera relatório."],
+["Relatório de bateria (notebook)","Mostra capacidade original x atual e o histórico de uso da bateria.",0,`powercfg /batteryreport /output "$env:USERPROFILE\\Desktop\\bateria.html"`,"Só gera relatório."],
+["Listar planos de energia","Mostra os planos disponíveis e qual está ativo (marcado com *).",0,`powercfg /list`,"Só leitura."],
+["Monitor de Confiabilidade","Linha do tempo de falhas de programas, drivers e atualizações. Ótimo para relacionar a lentidão com uma data.",0,`perfmon /rel`,"Só leitura."],
+["Monitor de Recursos","Mostra em detalhe quais processos usam disco, rede e memória, com tempo de resposta do disco.",0,`resmon`,"Só leitura."],
+["Autoruns (Sysinternals, Microsoft)","Mostra tudo o que inicia com o Windows: programas, serviços, tarefas agendadas e extensões. Desmarque em vez de apagar, para poder voltar.",1,"Baixe pelo site oficial da Microsoft (Sysinternals) e execute como administrador.","Marque de novo o item desmarcado."],
+["WinUtil – aba Tweaks","Reúne ajustes de desempenho e privacidade. Use o conjunto Standard e leia cada item; os ajustes avançados podem ter efeitos colaterais.",1,"Execute pelo comando mostrado na aba Limpeza do Windows e abra a aba Tweaks.","Use a opção de desfazer da própria ferramenta ou o ponto de restauração."]];
+$('#ocmds').innerHTML=OC.map((c,i)=>card(c,i,'oc')).join('');
+
+
+/* códigos de erro */
+const KW=[["INACCESSIBLE_BOOT_DEVICE (0x7B)","O Windows perdeu acesso ao disco de inicialização.","d161"],["IRQL_NOT_LESS_OR_EQUAL","Driver acessou memória indevida; driver ou RAM.","d162"],["SYSTEM_SERVICE_EXCEPTION","Erro ao atender chamada de programa ou driver.","d163"],["KMODE_EXCEPTION_NOT_HANDLED","Erro não tratado em driver do núcleo.","d164"],["VIDEO_TDR_FAILURE","A placa de vídeo travou e não se recuperou.","d165"],["WHEA_UNCORRECTABLE_ERROR","O próprio hardware relatou erro grave.","d166"],["KERNEL_SECURITY_CHECK_FAILURE","Estrutura interna do núcleo corrompida.","d167"],["UNEXPECTED_STORE_EXCEPTION","Falha ao ler memória paginada; geralmente disco.","d168"],["SYSTEM_THREAD_EXCEPTION_NOT_HANDLED","Thread de driver com erro não tratado.","d169"],["NTFS_FILE_SYSTEM","Sistema de arquivos corrompido ou ilegível.","d170"],["MEMORY_MANAGEMENT","Dados de gerenciamento de memória corrompidos.","d035"],["PAGE_FAULT_IN_NONPAGED_AREA","Acesso a memória inexistente; RAM, driver ou disco.","d035"],["CRITICAL_PROCESS_DIED","Processo essencial do Windows foi encerrado.","d080"],["DPC_WATCHDOG_VIOLATION","Driver demorou demais; muito comum com armazenamento.","d081"],["DRIVER_POWER_STATE_FAILURE","Driver falhou ao suspender, acordar ou desligar.","d190"],["CLOCK_WATCHDOG_TIMEOUT","Núcleo do processador parou de responder.","d059"],["0xc000021a","Processo de login (winlogon/csrss) falhou.","d171"],["0xc000000f / 0xc0000225 / 0xc000000e","Arquivos de inicialização (BCD) danificados ou disco não encontrado.","d090"],["0xc0000142","DLL não iniciou ao abrir programa.","d176"],["0xc0000005","Violação de acesso à memória em programa.","d177"],["0x80070002 / 0x80070003","Windows Update não achou arquivos.","d172"],["0x800f0922","Atualização não concluiu etapa final.","d173"],["0x80070643","Falha de instalação (WinRE, Defender, .NET).","d174"],["0x800f081f","DISM sem fonte de reparo.","d175"],["0x800f0950",".NET 3.5 não instala.","d185"],["0x80070005","Acesso negado.","d179"],["0x80070570","Arquivo corrompido ou ilegível.","d181"],["0x80004005","Erro não especificado; depende do contexto.","d183"],["0x81000203","Ponto de restauração indisponível.","d184"],["0x0000011b","Impressora compartilhada recusada.","d186"],["0x80072EFD / 0x80072F8F","Sem conexão segura com a Microsoft.","d187"],["0x80090016","PIN do Windows Hello indisponível.","d188"],["Código 10","Dispositivo não pode ser iniciado.","d107"],["Código 43","Dispositivo relatou falha (USB ou placa de vídeo).","d111"]];
+const KL=[["#e03131","CPU","Processador não inicializou: conector EPS, BIOS sem suporte à CPU, soquete ou cooler.","d050"],["#f2b705","DRAM","Memória não passou no teste: encaixe, contato, pente ou slot.","d028"],["#ffffff","VGA","Sem vídeo: placa de vídeo mal encaixada, sem energia PCIe, ou CPU sem vídeo integrado.","d010"],["#2b8a3e","BOOT","Não encontrou dispositivo de inicialização: disco, ordem ou modo de boot.","d036"]];
+const KQ=[["00","Processador não inicializou ou não detectado.","Confira EPS, versão de BIOS e soquete. Ficha <a href=\"#d050\">050</a>."],["50–55","Erro na inicialização da memória (55: memória não instalada ou não detectada).","Reencaixe, um pente por vez. Ficha <a href=\"#d028\">028</a>."],["D0","Erro de inicialização da CPU.","Ficha <a href=\"#d050\">050</a>."],["D1 / D2","Erro no System Agent ou no chipset (PCH).","Limpe a CMOS; teste configuração mínima."],["D4","Falta de recursos PCI.","Remova placas de expansão e teste uma por vez."],["D6","Nenhum dispositivo de vídeo encontrado.","Ficha <a href=\"#d010\">010</a>."],["D7","Nenhum dispositivo de entrada (teclado) encontrado.","Teste teclado USB em porta traseira."],["D9 / DA","Falha ao carregar ou iniciar a opção de boot.","Ficha <a href=\"#d036\">036</a>."],["DB","Falha na atualização da BIOS.","Ficha <a href=\"#d048\">048</a>."],["A0 / AA","Exibidos com o sistema já iniciado em muitas placas.","Normal se o Windows carregou."]];
+const KAMI=[["1 curto","Na maioria das placas atuais: POST concluído sem erro.","—"],["1, 2 ou 3 curtos (BIOS antiga)","Falha de memória (refresh, paridade ou primeiros 64 KB).","<a href=\"#d028\">028</a>"],["4 a 7 curtos","Falha de placa-mãe ou processador (timer, CPU, controlador).","<a href=\"#d050\">050</a>"],["8 curtos","Falha na memória de vídeo.","<a href=\"#d010\">010</a>"],["9 curtos","Erro de checksum da BIOS.","<a href=\"#d048\">048</a>"],["10 curtos","Erro no registro da CMOS.","<a href=\"#d047\">047</a>"],["11 curtos","Falha na memória cache.","<a href=\"#d050\">050</a>"],["1 longo, 3 curtos","Falha de memória.","<a href=\"#d028\">028</a>"],["1 longo, 8 curtos","Falha no teste de vídeo.","<a href=\"#d010\">010</a>"]];
+const KAWD=[["1 curto","POST concluído sem erro.","—"],["1 longo, 2 curtos","Erro na placa de vídeo.","<a href=\"#d010\">010</a>"],["1 longo, 3 curtos","Placa de vídeo ausente ou memória de vídeo com defeito.","<a href=\"#d010\">010</a>"],["Longos repetidos","Erro de memória.","<a href=\"#d028\">028</a>"],["Agudos repetidos com o PC ligado","Superaquecimento do processador.","<a href=\"#d020\">020</a>"],["Agudo e grave alternados","Problema no processador.","<a href=\"#d050\">050</a>"]];
+const KD=[["1,2","Falha irrecuperável no chip de BIOS (SPI).","Assistência técnica."],["2,1","Falha do processador.","Rode o diagnóstico; assistência se persistir."],["2,2","Falha na BIOS (placa em modo de recuperação).","Regrave a BIOS mais recente. Ficha <a href=\"#d048\">048</a>."],["2,3","Nenhuma memória detectada.","Reencaixe e teste a memória. Ficha <a href=\"#d145\">145</a>."],["2,4","Falha de memória.","Teste pente por pente."],["2,5","Memória incompatível ou configuração inválida.","Confira tipo e capacidade suportados."],["2,6","Falha no chipset da placa-mãe.","Assistência técnica."],["3,3","Imagem de recuperação da BIOS não encontrada.","Prepare o pendrive de recuperação da Dell."],["3,4","Imagem de recuperação encontrada, mas inválida.","Baixe a BIOS novamente."],["3,5","Falha na sequência de energia (power rail).","Assistência técnica."],["3,6","Gravação da BIOS incompleta.","Regrave a BIOS."],["3,7","Erro do Management Engine (ME).","Assistência técnica."]];
+const KH=[["2.2","Problema na BIOS principal; o notebook tenta recuperação.","Use a recuperação de BIOS da HP (Win+B ao ligar, em modelos compatíveis)."],["3.2","Falha na inicialização da memória.","Reencaixe e teste os pentes. Ficha <a href=\"#d145\">145</a>."],["3.3","Falha na inicialização do vídeo.","Teste monitor externo. Ficha <a href=\"#d129\">129</a>."],["5.2","O controlador embarcado não encontrou firmware válido.","Desligue o carregador e ligue só na bateria (reinicia o controlador)."],["5.3 / 5.4","O controlador embarcado esperou demais pela BIOS.","Remova acessórios; persistindo, reparo de placa."],["1 (antigos)","Processador não funciona.","Assistência técnica."],["2 (antigos)","BIOS corrompida.","Recuperação de BIOS."],["3 (antigos)","Erro de memória.","Teste os pentes."],["4 (antigos)","Falha no controlador gráfico.","Teste monitor externo."],["5 (antigos)","Falha geral da placa-mãe.","Reparo de placa."],["6 (antigos)","Falha de autenticação da BIOS.","Reparo de placa."]];
+const fl=id=>`<a href="#${id}">${id.slice(1)} →</a>`;
+$('#kwin').innerHTML=KW.map(r=>`<tr><td>${r[0]}</td><td data-l="Significado">${r[1]}</td><td data-l="Ficha">${fl(r[2])}</td></tr>`).join('');
+$('#kq2').innerHTML=KQ.map(r=>`<tr><td>${r[0]}</td><td data-l="Significado">${r[1]}</td><td data-l="O que fazer">${r[2]}</td></tr>`).join('');
+$('#kami').innerHTML=KAMI.map(r=>`<tr><td>${r[0]}</td><td data-l="Significado">${r[1]}</td><td data-l="Ficha">${r[2]}</td></tr>`).join('');
+$('#kawd').innerHTML=KAWD.map(r=>`<tr><td>${r[0]}</td><td data-l="Significado">${r[1]}</td><td data-l="Ficha">${r[2]}</td></tr>`).join('');
+$('#kdell').innerHTML=KD.map(r=>`<tr><td>${r[0]}</td><td data-l="Significado">${r[1]}</td><td data-l="O que fazer">${r[2]}</td></tr>`).join('');
+$('#khp').innerHTML=KH.map(r=>`<tr><td>${r[0]}</td><td data-l="Significado">${r[1]}</td><td data-l="O que fazer">${r[2]}</td></tr>`).join('');
+$('#kled').innerHTML=KL.map(r=>`<div><b class="l" style="--c:${r[0]}">${r[1]}</b><p>${r[2]}</p><p>Ficha ${fl(r[3])}</p></div>`).join('');
+$('#kq').addEventListener('input',e=>{const t=norm(e.target.value.trim()).replace(/\s/g,'');document.querySelectorAll('[data-k] tbody tr').forEach(tr=>{tr.hidden=!!t&&!norm(tr.textContent).replace(/\s/g,'').includes(t)});});
+document.querySelectorAll('.kjump a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();$(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});}));
+
+/* pós-formatação */
+const BF=[["Arquivos",["Documentos, Área de Trabalho, Downloads, Imagens, Vídeos e Músicas de todos os usuários","Pastas fora do perfil (C:\\ raiz, D:, pastas de programas de trabalho)","Arquivos do OneDrive marcados como “somente online” já sincronizados","Lixeira conferida com o cliente"]],["Navegadores",["Favoritos e senhas: confirme que estão sincronizados na conta do navegador","Extensões importantes anotadas","Se não houver sincronização, exporte favoritos e senhas"]],["Comunicação",["WhatsApp: o histórico fica no celular; confirme que o cliente sabe entrar de novo","E-mails em programas locais (Outlook com arquivos .pst/.ost, Thunderbird)","Contatos e agendas fora da nuvem"]],["Programas e licenças",["Lista de programas instalados (winget export ou print da lista)","Chaves de licença de programas pagos (Office, antivírus, programas de trabalho)","Instaladores de programas que não existem mais para download","Certificados digitais (e-CPF/e-CNPJ em arquivo A1)"]],["Jogos e outros",["Saves de jogos fora da nuvem (Documentos\\My Games, AppData)","Configurações de impressoras e scanners (modelo e driver)","Senha do Wi-Fi anotada","Senha da conta Microsoft e chave do BitLocker, se houver"]]];
+const BK='preformat-v1',bTotal=BF.reduce((a,g)=>a+g[1].length,0);
+function bfRender(){const st=store.get(BK);$('#bfl').innerHTML=BF.map((g,i)=>`<div class="grp"><h3>${g[0]}<small id="bg${i}"></small></h3>${g[1].map((t,j)=>{const k=i+'.'+j;return `<label><input type="checkbox" data-k="${k}" ${st.includes(k)?'checked':''}><span>${t}</span></label>`}).join('')}</div>`).join('');bfProg();}
+function bfProg(){const st=[...document.querySelectorAll('#bfl input:checked')].map(x=>x.dataset.k);BF.forEach((g,i)=>{$('#bg'+i).textContent=`${st.filter(k=>k.startsWith(i+'.')).length}/${g[1].length}`});$('#bfb').style.width=(st.length/bTotal*100)+'%';$('#bft').textContent=`${st.length} de ${bTotal}`;return st;}
+$('#bfl').addEventListener('change',()=>store.set(BK,bfProg()));
+let bArm=0;$('#bfr').addEventListener('click',e=>{if(!bArm){bArm=1;e.target.textContent='Confirmar: limpar tudo';setTimeout(()=>{bArm=0;e.target.textContent='Novo atendimento'},4000);return;}bArm=0;e.target.textContent='Novo atendimento';store.set(BK,[]);bfRender();});
+bfRender();
+const WG=[["Navegadores",[["Google.Chrome","Google Chrome",1],["Mozilla.Firefox","Mozilla Firefox"],["Brave.Brave","Brave"],["Opera.Opera","Opera"]]],
+["Arquivos e documentos",[["7zip.7zip","7-Zip (compactador)",1],["RARLab.WinRAR","WinRAR"],["Adobe.Acrobat.Reader.64-bit","Adobe Acrobat Reader",1],["SumatraPDF.SumatraPDF","Sumatra PDF (leve)"],["TheDocumentFoundation.LibreOffice","LibreOffice (pacote office gratuito)"],["ONLYOFFICE.DesktopEditors","ONLYOFFICE"],["Notepad++.Notepad++","Notepad++"],["voidtools.Everything","Everything (busca instantânea)"]]],
+["Mídia e comunicação",[["VideoLAN.VLC","VLC",1],["CodecGuide.K-LiteCodecPack.Standard","K-Lite Codec Pack"],["Spotify.Spotify","Spotify"],["Zoom.Zoom","Zoom"],["Discord.Discord","Discord"],["Telegram.TelegramDesktop","Telegram"]]],
+["Utilitários",[["Microsoft.PowerToys","PowerToys"],["ShareX.ShareX","ShareX (capturas)"],["Greenshot.Greenshot","Greenshot (capturas)"],["Microsoft.WindowsTerminal","Windows Terminal"]]],
+["Acesso remoto",[["AnyDesk.AnyDesk","AnyDesk"],["TeamViewer.TeamViewer","TeamViewer"]]],
+["Componentes (bibliotecas)",[["Microsoft.VCRedist.2015+.x64","Visual C++ 2015+ (64 bits)",1],["Microsoft.VCRedist.2015+.x86","Visual C++ 2015+ (32 bits)",1],["Microsoft.DotNet.DesktopRuntime.8",".NET Desktop Runtime 8"],["Oracle.JavaRuntimeEnvironment","Java (JRE)"]]],
+["Jogos",[["Valve.Steam","Steam"],["EpicGames.EpicGamesLauncher","Epic Games Launcher"]]],
+["Ferramentas do técnico",[["REALiX.HWiNFO","HWiNFO"],["CPUID.CPU-Z","CPU-Z"],["TechPowerUp.GPU-Z","GPU-Z"],["CrystalDewWorld.CrystalDiskInfo","CrystalDiskInfo"],["CrystalDewWorld.CrystalDiskMark","CrystalDiskMark"],["Microsoft.Sysinternals.Autoruns","Autoruns"],["Ventoy.Ventoy","Ventoy"],["Malwarebytes.Malwarebytes","Malwarebytes"]]]];
+function wgRender(){$('#wg').innerHTML=WG.map(([t,l],i)=>`<h4>${t}</h4><div class="row"><button class="btn" style="min-height:34px" data-wa="${i}">Marcar todos</button><button class="btn" style="min-height:34px" data-wn="${i}">Desmarcar</button></div>`+l.map(a=>`<label><input type="checkbox" data-wg="${i}" value="${a[0]}" ${a[2]?'checked':''}><span>${a[1]}<small>${a[0]}</small></span></label>`).join('')).join('');}
+function wgGen(){const sel=[...document.querySelectorAll('#wg input:checked')].map(x=>x.value),ac=$('#wAc').checked?' --accept-source-agreements --accept-package-agreements':'';
+  const L=['# Instalação de programas com winget – Diagnósticos de bancada',`# Gerado em ${new Date().toLocaleDateString('pt-BR')}. Cole no PowerShell (de preferência como Administrador).`,'# Programas já instalados são ignorados ou atualizados pelo winget.',''];
+  if(!sel.length)L.push('# Nenhum programa selecionado.');else{L.push('$programas = @(',sel.map(a=>`    '${a}'`).join(",\n"),')','','foreach ($p in $programas) {','    Write-Host "Instalando $p" -ForegroundColor Cyan',`    winget install --id $p --exact --silent${ac}`,'}','');}
+  if($('#wUp').checked)L.push('# Atualiza todos os programas que o winget conhece',`winget upgrade --all --silent${ac}`,'');
+  L.push('Write-Host "Concluído. Confira se algum programa pediu reinício." -ForegroundColor Green');$('#wscr').textContent=L.join('\n');$('#wmsg').textContent='';}
+wgRender();wgGen();
+$('#wg').addEventListener('change',wgGen);
+$('#wg').addEventListener('click',e=>{const a=e.target.dataset.wa,n=e.target.dataset.wn;if(a!==undefined||n!==undefined){document.querySelectorAll(`#wg input[data-wg="${a??n}"]`).forEach(x=>x.checked=a!==undefined);wgGen();}});
+['#wAc','#wUp'].forEach(x=>$(x).addEventListener('change',wgGen));
+$('#wcp').addEventListener('click',()=>copyText($('#wscr').textContent,$('#wmsg')));
+
+/* ===================== CASCA DO APP (apostila) ===================== */
+const LOGO='<svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#1d2127"/><rect x="150" y="150" width="212" height="212" rx="28" fill="none" stroke="#8fa3b8" stroke-width="24"/><path d="M96 262h96l30-62 46 124 32-80h112" fill="none" stroke="#f2b705" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SVG=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',code:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>',quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.2v.3"/>',list:'<path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11"/>',book:'<path d="M4 4h10a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M4 16a4 4 0 0 1 4-4h10"/>',go:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
+let ENC=[];
+const ICH={cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',board:'<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6"/><path d="M16 7v10M7 17h6"/>',disk:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M17 16h.01"/>',bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',laptop:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0zM12 17v5"/>',chip:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h4"/>',mouse:'<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/>',net:'<rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-5h14v5"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',win:'<path d="M3 5.5l7.5-1v7H3zM12 4.3L21 3v8.5h-9zM3 12.5h7.5v7L3 18.5zM12 12.5h9V21l-9-1.3z"/>',save:'<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',printer:'<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/>'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const strip=s=>String(s).replace(/<[^>]+>/g,'');
+const Cap=()=>window.Capacitor&&Capacitor.Plugins;
+const cancelou=e=>!!e&&(e.name==='AbortError'||/cancell?ed/i.test(e.message||''));
+if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.documentElement.classList.add('native');
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.appendChild(e);}e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2400);}
+async function shareText(t,title){const P=Cap();
+  try{if(P&&P.Share){await P.Share.share({title,text:t,dialogTitle:title});return;}if(navigator.share){await navigator.share({title,text:t});return;}}catch(e){if(cancelou(e))return;}
+  navigator.clipboard.writeText(t).then(()=>toast('Copiado. Cole no WhatsApp ou e-mail para enviar.')).catch(()=>toast('Não foi possível compartilhar daqui.'));}
+
+/* tema: automático segue o sistema */
+const mq=matchMedia('(prefers-color-scheme: dark)');
+const tema=()=>{try{return localStorage.getItem('bancada-tema')||'auto'}catch(e){return 'auto'}};
+const escuro=()=>{const t=tema();return t==='dark'||(t==='auto'&&mq.matches);};
+function setTema(t){try{localStorage.setItem('bancada-tema',t)}catch(e){}if(t==='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=t;
+  const m=$('#tc');if(m)m.content=escuro()?'#1d2127':'#ffffff';$('#tema').innerHTML=SVG(escuro()?IC.sun:IC.moon);$('#tema').setAttribute('aria-label',escuro()?'Usar tema claro':'Usar tema escuro');barraSistema();}
+/* barra de status do Android acompanha o tema (MainActivity expõe BancadaUI) */
+function barraSistema(){try{if(window.BancadaUI)BancadaUI.setClaro(!escuro())}catch(e){}}
+mq.addEventListener('change',()=>{if(tema()==='auto')setTema('auto');barraSistema();});
+$('#tema').addEventListener('click',()=>setTema(escuro()?'light':'dark'));
+setTema(tema());
+
+/* capítulos da apostila */
+const CH=[['#diagnosticos','Diagnósticos por sintoma','Fichas por sintoma: entenda, teste e conclua'],['#testes','Testes rápidos','Os 3 primeiros testes dos defeitos mais comuns'],['#preventiva','Manutenção preventiva','Checklist de limpeza, revisão e entrega'],['#compatibilidade','Compatibilidade de peças','Soquete, chipset, memória, M.2, vídeo e energia'],['#ferramentas','Ferramentas de bancada','O que ter e para que serve cada uma'],['#codigos','Códigos de erro','Telas azuis, erros do Windows, LEDs, POST e bipes'],['#limpeza','Limpeza do Windows','O que remover depois da instalação, com script'],['#otimizacao','Otimização','O que funciona, o que é mito e script seguro'],['#posformatacao','Pós-formatação','Backup antes, ordem depois e instalação com winget'],['#glossario','Glossário','Termos técnicos em linguagem direta'],['#quiz','Quiz de revisão','Perguntas tiradas das fichas para fixar']];
+const TT={i:'Bancada',t:'Testes rápidos',p:'Manutenção preventiva',c:'Compatibilidade',f:'Ferramentas',l:'Limpeza do Windows',o:'Otimização',k:'Códigos de erro',x:'Pós-formatação',g:'Glossário',s:'Sumário',q:'Quiz',h:'Conhecimento'};
+function appRoute(v,h){
+  const ficha=/^d\d{3}$/.test(h);
+  document.body.classList.toggle('m-ficha',v==='d'&&ficha);document.body.classList.toggle('m-list',v==='d'&&!ficha);
+  const ch=v==='h'&&ENC.find(c=>h.split('/')[0]==='h-'+c.id);
+  const t=v==='d'?(ficha?'Ficha '+h.slice(1):'Fichas'):ch?ch.n:TT[v];
+  $('#ttl').innerHTML=(v==='i'?LOGO:'')+`<span>${t}</span>`;
+  $('#back').hidden=!(ficha||'tpcflokxh'.includes(v));
+  const nv='tpcflokxh'.includes(v)?'s':v;
+  document.querySelectorAll('.bnav a').forEach(a=>a.setAttribute('aria-current',a.dataset.n===nv?'page':'false'));
+  if(ficha){try{localStorage.setItem('ap-ult',h)}catch(e){}}
+  if(v==='s')sumario();if(v==='i'&&D.length)apHome();
+  if(v==='q'&&D.length){if(QZ.pend){const p=QZ.pend;QZ.pend=null;qzStart(p.ks,p.t,false,p.ks.length);}else qzSetup();}
+  if(v==='h'&&ENC.length)encRender(h);
+}
+$('#back').addEventListener('click',()=>history.length>1?history.back():location.hash='#inicio');
+
+/* início: busca e atalhos */
+function apHome(){let b=$('#aphome');if(!b){b=document.createElement('div');b.id='aphome';$('#vI').prepend(b);}
+  let ult='';try{ult=localStorage.getItem('ap-ult')||''}catch(e){}
+  const d=D.find(x=>x.id===ult);
+  b.innerHTML=`<a class="ap-search" href="#sumario">${SVG('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>')}<span>Buscar sintoma, peça, código ou termo…</span></a>
+  <div class="ap-tiles">${d?`<a class="ap-tile" href="#${d.id}">${SVG(IC.go)}<span><b>Continuar</b><small>Ficha ${d.id.slice(1)} · ${esc(d.title)}</small></span></a>`:''}
+  <a class="ap-tile" href="#sumario">${SVG(IC.list)}<span><b>Sumário</b><small>Os ${CH.length+ENC.length} capítulos da apostila</small></span></a>
+  <a class="ap-tile" href="#conhecimento">${SVG(ICH.cpu)}<span><b>Conhecimento</b><small>Peças, sockets, marcas e conectores</small></span></a>
+  <a class="ap-tile" href="#quiz">${SVG(IC.quiz)}<span><b>Quiz</b><small>Revise o que estudou</small></span></a>
+  <a class="ap-tile" href="#testes">${SVG(IC.bolt)}<span><b>Testes rápidos</b><small>Por onde começar</small></span></a>
+  <a class="ap-tile" href="#codigos">${SVG(IC.code)}<span><b>Códigos de erro</b><small>Tela azul, LEDs e bipes</small></span></a></div>`;}
+
+/* sumário e busca global */
+function sumario(){if(D.length)CH[0][2]=D.length+' fichas: entenda, teste e conclua';
+  if(!$('#sidx').dataset.ok&&D.length&&ENC.length){$('#sidx').dataset.ok=1;const cs=[...new Set(D.map(d=>d.cat))];
+    $('#sidx').innerHTML=`<h2 class="ap-h">Índice da apostila</h2><div class="ap-list">${CH.map((c,i)=>`<a href="${c[0]}"><span class="ap-n">${i+1}</span><span class="ap-t">${c[1]}<small>${c[2]}</small></span><span style="color:var(--mute)">›</span></a>${i===0?`<div class="ap-sub">${cs.map(x=>`<a href="#cat-${slug(x)}">${x} · ${D.filter(d=>d.cat===x).length}</a>`).join('')}</div>`:''}`).join('')}</div>
+    <h2 class="ap-h">Conhecimento de hardware</h2><div class="ap-list">${ENC.map((c,i)=>`<a href="#h-${c.id}"><span class="ap-n">${CH.length+i+1}</span><span class="ap-t">${c.n}${lido(c.id)?' <span style="color:var(--ok)">✓</span>':''}<small>${c.d}</small></span><span style="color:var(--mute)">›</span></a>`).join('')}</div>`;}
+  busca();
+}
+const CODES=()=>[...KW.map(r=>[r[0],r[1],'#'+r[2]]),...KQ.map(r=>['POST '+r[0],r[1],'#codigos']),...KAMI.map(r=>['Bipes AMI: '+r[0],r[1],'#codigos']),...KAWD.map(r=>['Bipes Award: '+r[0],r[1],'#codigos']),...KD.map(r=>['LED Dell '+r[0],r[1],'#codigos']),...KH.map(r=>['LED HP '+r[0],r[1],'#codigos']),...KL.map(r=>['LED '+r[1],r[2],'#'+r[3]])];
+function busca(){const t=norm($('#sq').value.trim());$('#sidx').hidden=!!t;
+  if(t.length<2){$('#sres').innerHTML=t?'<p class="ap-empty">Digite ao menos 2 letras.</p>':'';return;}
+  const rx=new RegExp('(^|[^a-z0-9])'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  const has=s=>rx.test(norm(strip(s)));
+  const CH2=[...CH,...ENC.map(c=>['#h-'+c.id,c.n,c.d])];
+  const ch=CH2.filter(c=>has(c[1]+' '+c[2]));
+  const kn=[];ENC.forEach(c=>c.s.forEach((x,k)=>{if(has([x.h,...(x.p||[]),...(x.l||[]),x.tip||'',x.warn||'',...(x.t?x.t.r.flat():[])].join(' ')))kn.push([c,x,k]);}));
+  const fi=D.filter(d=>rx.test(hay(d)));
+  const co=CODES().filter(r=>has(r[0]+' '+r[1]));
+  const gl=Object.keys(R.gl).filter(k=>has(k+' '+R.gl[k])).sort((a,b)=>has(b)-has(a)||a.localeCompare(b,'pt'));
+  const fe=Object.entries(R.fer).filter(([k,f])=>has(f.n+' '+f.d));
+  const tot=ch.length+fi.length+co.length+gl.length+fe.length+kn.length;
+  const grp=(n,arr,fn,max=40)=>arr.length?`<p class="ap-k">${n} · ${arr.length}</p><div class="ap-list">${arr.slice(0,max).map(fn).join('')}</div>${arr.length>max?`<p class="ap-empty">Mostrando ${max}. Refine a busca.</p>`:''}`:'';
+  $('#sres').innerHTML=tot?grp('Capítulos',ch,c=>`<a href="${c[0]}"><span class="ap-n">${CH2.indexOf(c)+1}</span><span class="ap-t">${c[1]}<small>${c[2]}</small></span><span></span></a>`)
+   +grp('Conhecimento de hardware',kn,([c,x,k])=>`<a href="#h-${c.id}/${k}"><span class="ap-n">${SVG(ICH[c.ic]).replace('<svg','<svg width="20" height="20"')}</span><span class="ap-t">${x.h}<small>${c.n}</small></span><span></span></a>`)
+   +grp('Fichas',fi,d=>`<a href="#${d.id}"><span class="ap-n">${d.id.slice(1)}</span><span class="ap-t">${esc(d.title)}<small>${esc(d.cat)}</small></span><span class="tag ${d.type}">${d.type}</span></a>`)
+   +grp('Códigos de erro',co,r=>`<a href="${r[2]}"><span class="ap-n">${SVG(IC.code).replace('<svg','<svg width="20" height="20"')}</span><span class="ap-t" style="font-family:ui-monospace,Consolas,monospace;font-size:15px">${esc(r[0])}<small style="font-family:Barlow">${strip(r[1])}</small></span><span></span></a>`)
+   +grp('Glossário',gl,k=>`<button class="ap-row" data-g2="${esc(k)}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;font:inherit;color:inherit"><span class="ap-n">${SVG(IC.book).replace('<svg','<svg width="20" height="20"')}</span><span class="ap-t">${esc(k)}<small>${esc(R.gl[k].slice(0,90))}${R.gl[k].length>90?'…':''}</small></span><span></span></button>`)
+   +grp('Ferramentas',fe,([k,f])=>`<button class="ap-row" data-tool="${k}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;font:inherit;color:inherit"><span class="ap-n">·</span><span class="ap-t">${esc(f.n)}<small>${f.tipo} · ${f.prio}</small></span><span></span></button>`)
+   :`<p class="ap-empty">Nada encontrado para “${esc($('#sq').value)}”. Tente outra palavra, como “fonte”, “RAM”, “0x7B” ou “DNS”.</p>`;}
+$('#sq').addEventListener('input',busca);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-g2]');if(g)popGl(g.dataset.g2);
+  const s=e.target.closest('[data-send]');if(s)shareText($('#'+s.dataset.send).textContent,'Script – Bancada');});
+
+/* enviar scripts para o PC (WhatsApp, e-mail, Drive…) */
+[['scp','scr'],['ocp','oscr'],['wcp','wscr']].forEach(([b,p])=>{const el=$('#'+b);if(el)el.insertAdjacentHTML('afterend',`<button class="btn sendb" data-send="${p}">Enviar para o PC</button>`);});
+document.querySelectorAll('[data-cp]').forEach(el=>el.insertAdjacentHTML('afterend',`<button class="btn sendb" data-send="${el.dataset.cp}" style="min-height:${el.style.minHeight||'44px'}">Enviar</button>`));
+
+/* ===================== QUIZ ===================== */
+const QK='quiz-erros',QH='quiz-hist';
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const QZ={tipo:'mix',cat:'',n:10};
+const TIPOS=[['mix','Misto'],['hw','Peças e marcas'],['causa','Causa mais comum'],['teste','Primeiro teste'],['cod','Códigos de erro'],['gl','Glossário']];
+/* distratores: descarta opções parecidas com a certa ou entre si (palavras em comum) */
+const PAL=t=>new Set(norm(strip(t)).split(/[^a-z0-9]+/).filter(w=>w.length>3&&!['para','como','mais','menos','pelo','pela','entre','sobre','quando','depois','antes','sem','com','ou','que','uma','esta','esse','essa','este','isso'].includes(w)).map(w=>w.slice(0,6)));
+function parecido(a,b){if(a===b)return true;const A=PAL(a),B=PAL(b);let i=0;A.forEach(w=>{if(B.has(w))i++});
+  const lg=[...A].filter(w=>B.has(w)&&w.length>=6).length;return i/Math.max(1,Math.min(A.size,B.size))>=.4||lg>=1&&i>=1&&Math.min(A.size,B.size)<=3||i>=2;}
+function mkQ(key){const [k,id]=[key.slice(0,key.indexOf(':')),key.slice(key.indexOf(':')+1)];
+  const opts=(ok,pool)=>{const ds=[];for(const x of shuf([...new Set(pool)])){if(ds.length>=3)break;if(x&&!parecido(x,ok)&&!ds.some(y=>parecido(x,y)))ds.push(x);}
+    for(const x of shuf(pool)){if(ds.length>=3)break;if(x&&x!==ok&&!ds.includes(x))ds.push(x);}
+    const all=shuf([ok,...ds]);return {opts:all,c:all.indexOf(ok)};};
+  if(k==='causa'||k==='teste'){const d=D.find(x=>x.id===id);if(!d)return null;
+    if(k==='causa'){const m=d.cz.find(z=>z[1]==='m');if(!m)return null;const own=new Set(d.cz.map(z=>z[0]));
+      const pool=D.filter(x=>x!==d&&x.type===d.type).map(x=>(x.cz.find(z=>z[1]==='m')||[])[0]).filter(x=>x&&!own.has(x));
+      return {key,q:`${d.title}: qual é a causa mais comum?`,ctx:'Sintomas: '+d.sym.slice(0,2).join('; ')+'.',...opts(m[0],pool),why:`Na bancada, a causa mais frequente é <b>${esc(m[0])}</b>. Comece por: ${esc(d.ts[0][0])}`,link:'#'+d.id,lt:'Ficha '+d.id.slice(1)};}
+    const own=new Set(d.ts.map(t=>t[0]));let pool=D.filter(x=>x!==d&&x.cat===d.cat).map(x=>x.ts[0][0]).filter(x=>!own.has(x));
+    if(pool.length<3)pool=pool.concat(D.filter(x=>x!==d&&x.type===d.type).map(x=>x.ts[0][0]).filter(x=>!own.has(x)));
+    return {key,q:`${d.title}: por qual teste começar?`,ctx:esc(d.sub),...opts(d.ts[0][0],pool),why:`Primeiro teste: <b>${esc(d.ts[0][0])}</b> → ${esc(d.ts[0][1])}`,link:'#'+d.id,lt:'Ficha '+d.id.slice(1)};}
+  if(k==='cod'){const r=KW[+id];if(!r)return null;return {key,q:`O que indica o erro ${r[0]}?`,ctx:'',...opts(r[1],KW.map(x=>x[1])),why:`<b>${esc(r[0])}</b>: ${esc(r[1])}`,link:'#'+r[2],lt:'Ficha '+r[2].slice(1)};}
+  if(k==='hw'){const [cid,i]=id.split(':'),c=ENC.find(x=>x.id===cid),r=c&&c.q[+i];if(!r)return null;const all=shuf(r.slice(1,5));
+    return {key,q:r[0],ctx:'',opts:all,c:all.indexOf(r[1]),why:esc(r[5]),link:'#h-'+c.id,lt:'capítulo'};}
+  if(k==='gl'){const def=R.gl[id];if(!def)return null;return {key,q:`O que significa “${id}”?`,ctx:'',...opts(def,Object.values(R.gl)),why:`<b>${esc(id)}</b>: ${esc(def)}`,link:'',lt:''};}
+  return null;}
+function keys(tipo,cat){const F=D.filter(d=>!cat||d.cat===cat);
+  const by={causa:F.filter(d=>d.cz.some(z=>z[1]==='m')).map(d=>'causa:'+d.id),teste:F.map(d=>'teste:'+d.id),cod:cat?[]:KW.map((r,i)=>'cod:'+i),hw:cat?[]:ENC.flatMap(c=>c.q.map((_,i)=>'hw:'+c.id+':'+i)),gl:cat?[]:Object.keys(R.gl).map(k=>'gl:'+k)};
+  if(tipo!=='mix')return by[tipo];return [...by.causa,...by.teste,...shuf(by.cod).slice(0,12),...shuf(by.gl).slice(0,12),...shuf(by.hw).slice(0,16)];}
+function qzSetup(){const er=store.get(QK),hi=store.get(QH),cs=[...new Set(D.map(d=>d.cat))];
+  $('#qz').innerHTML=`<div class="ap-list"><h2>Quiz de revisão</h2><p style="color:var(--mute)">Perguntas tiradas das fichas, dos códigos de erro e do glossário. Cada resposta mostra a explicação e o caminho para a ficha.</p>
+  <p class="ap-k" style="margin-left:0">Tipo de pergunta</p><div class="chips">${TIPOS.map(t=>`<button class="chip" data-qt="${t[0]}" aria-pressed="${QZ.tipo===t[0]}">${t[1]}</button>`).join('')}</div>
+  <p class="ap-k" style="margin-left:0">Assunto</p><select id="qcat" aria-label="Assunto"${['cod','gl','hw'].includes(QZ.tipo)?' disabled':''}><option value="">Todos os assuntos</option>${cs.map(c=>`<option ${QZ.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+  <p class="ap-k" style="margin-left:0">Quantidade</p><div class="chips">${[5,10,20].map(n=>`<button class="chip" data-qn="${n}" aria-pressed="${QZ.n===n}">${n} perguntas</button>`).join('')}</div>
+  <div class="acts"><button class="btn pri" id="qgo">Começar</button>${er.length?`<button class="btn" id="qer">Revisar erros (${er.length})</button>`:''}</div></div>
+  ${hi.length?`<h3 class="ap-h">Últimos resultados</h3><div class="ap-list">${hi.slice(0,6).map(r=>`<div class="ap-row"><span class="ap-n">${r.ok}/${r.n}</span><span class="ap-t">${r.t}<small>${new Date(r.d).toLocaleDateString('pt-BR')}</small></span><span></span></div>`).join('')}</div>`:''}`;
+  $('#qz').querySelectorAll('[data-qt]').forEach(b=>b.onclick=()=>{QZ.tipo=b.dataset.qt;qzSetup();});
+  $('#qz').querySelectorAll('[data-qn]').forEach(b=>b.onclick=()=>{QZ.n=+b.dataset.qn;qzSetup();});
+  $('#qcat').onchange=e=>QZ.cat=e.target.value;
+  $('#qgo').onclick=()=>{const cat=['cod','gl','hw'].includes(QZ.tipo)?'':QZ.cat;qzStart(shuf(keys(QZ.tipo,cat)),TIPOS.find(t=>t[0]===QZ.tipo)[1]+(cat?' · '+cat:''));};
+  if($('#qer'))$('#qer').onclick=()=>qzStart(shuf(store.get(QK)),'Revisão de erros',true);}
+function qzStart(ks,titulo,rev,max){const qs=[];for(const k of ks){if(qs.length>=(max||QZ.n))break;const q=mkQ(k);if(q&&q.opts.length>=2)qs.push(q);}
+  if(!qs.length){toast('Sem perguntas para essa combinação.');return;}
+  Object.assign(QZ,{qs,i:0,ok:0,titulo,rev,erradas:[]});qzQ();}
+function qzQ(){const q=QZ.qs[QZ.i];scrollTo(0,0);
+  $('#qz').innerHTML=`<div class="ap-list"><div class="qhead"><span>${esc(QZ.titulo)}</span><span>${QZ.i+1} de ${QZ.qs.length}</span></div><div class="qbar"><i style="width:${QZ.i/QZ.qs.length*100}%"></i></div>
+  <p class="qq">${esc(q.q)}</p>${q.ctx?`<div class="qctx">${q.ctx}</div>`:''}
+  <div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-o="${i}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('')}</div><div id="qwhy"></div></div>`;
+  $('#qz').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.o,ok=i===q.c;let er=store.get(QK);
+    $('#qz').querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(j===q.c)x.classList.add('ok');else if(j===i)x.classList.add('no');});
+    if(ok){QZ.ok++;er=er.filter(k=>k!==q.key);}else{QZ.erradas.push(q);if(!er.includes(q.key))er.unshift(q.key);}store.set(QK,er.slice(0,200));
+    $('#qwhy').innerHTML=`<div class="why"><b>${ok?'Certo!':'Não foi dessa vez.'}</b> ${q.why}${q.link?` <a href="${q.link}">Abrir ${q.lt} ›</a>`:''}</div><div class="acts"><button class="btn pri" id="qnx">${QZ.i+1<QZ.qs.length?'Próxima':'Ver resultado'}</button></div>`;
+    $('#qnx').onclick=()=>{QZ.i++;QZ.i<QZ.qs.length?qzQ():qzEnd();};$('#qnx').focus();});}
+function qzEnd(){const n=QZ.qs.length,p=Math.round(QZ.ok/n*100);const hi=store.get(QH);hi.unshift({d:Date.now(),ok:QZ.ok,n,t:QZ.titulo});store.set(QH,hi.slice(0,20));scrollTo(0,0);
+  $('#qz').innerHTML=`<div class="ap-list" style="text-align:center"><p class="ap-k">${esc(QZ.titulo)}</p><div class="big">${QZ.ok}/${n}</div><p>${p>=80?'Muito bem: esse conteúdo está firme.':p>=50?'Bom caminho. Revise as fichas das que errou.':'Vale reler as fichas abaixo e tentar de novo.'}</p>
+  <div class="acts" style="justify-content:center"><button class="btn pri" id="qag">Novo quiz</button></div></div>
+  ${QZ.erradas.length?`<h3 class="ap-h">Para revisar</h3><div class="ap-list">${QZ.erradas.map(q=>q.link?`<a href="${q.link}"><span class="ap-n">${'›'}</span><span class="ap-t">${esc(q.q)}<small>${strip(q.why)}</small></span><span></span></a>`:`<div class="ap-row"><span class="ap-n">›</span><span class="ap-t">${esc(q.q)}<small>${strip(q.why)}</small></span><span></span></div>`).join('')}</div>`:''}`;
+  $('#qag').onclick=qzSetup;}
+
+/* ===================== CONHECIMENTO DE HARDWARE ===================== */
+const lido=id=>store.get('enc-lido').includes(id);
+function encRender(h){const E=$('#ec');
+  if(h==='conhecimento'){const n=ENC.filter(c=>lido(c.id)).length;
+    E.innerHTML=`<div class="ec"><div class="ec-head"><div class="ec-hero">${SVG(ICH.cpu)}<div><small>Parte 2 da apostila</small><h2>Conhecimento de hardware</h2></div></div>
+    <p class="ec-intro">Referência de peças, padrões e marcas para consultar na bancada e estudar com calma. Cada capítulo tem tabelas, alertas, ligações para as fichas de diagnóstico e um quiz próprio. Você marcou ${n} de ${ENC.length} capítulos como estudados.</p></div>
+    <div class="ec-grid">${ENC.map((c,i)=>`<a class="ec-card" href="#h-${c.id}">${SVG(ICH[c.ic])}<span><b>${CH.length+i+1}. ${c.n}</b><small>${c.d}</small><small>${c.s.length} seções · ${c.q.length} perguntas${lido(c.id)?' · <span class="ok">✓ estudado</span>':''}</small></span></a>`).join('')}</div></div>`;
+    scrollTo(0,0);return;}
+  const [hid,sk]=h.split('/'),i=ENC.findIndex(c=>'h-'+c.id===hid),c=ENC[i];
+  if(!c){E.innerHTML='<p class="ap-empty">Capítulo não encontrado.</p>';return;}
+  const seen=new Set(),Lx=t=>L(t,seen),p=ENC[i-1],nx=ENC[i+1];
+  const tab=t=>`<div class="ec-tw"><table class="ec-t"><thead><tr>${t.c.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${t.r.map(r=>`<tr>${r.map((x,j)=>`<td${j?` data-l="${t.c[j]}"`:''}>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  E.innerHTML=`<div class="ec"><div class="ec-head"><div class="ec-hero">${SVG(ICH[c.ic])}<div><small>Capítulo ${CH.length+i+1} · Conhecimento de hardware</small><h2>${c.n}</h2></div></div>
+   <p class="ec-intro">${Lx(c.intro)}</p><nav class="ec-toc" aria-label="Seções do capítulo">${c.s.map((x,k)=>`<a href="#h-${c.id}/${k}">${k+1}. ${x.h}</a>`).join('')}</nav></div>
+   ${c.s.map((x,k)=>`<section class="ec-s" id="ecs${k}"><h3><i>${k+1}</i>${x.h}</h3>${(x.p||[]).map(t=>`<p>${Lx(t)}</p>`).join('')}${x.t?tab(x.t):''}${x.l?`<ul>${x.l.map(t=>`<li>${Lx(t)}</li>`).join('')}</ul>`:''}${x.tip?`<div class="ec-tip"><b>Dica:</b> ${Lx(x.tip)}</div>`:''}${x.warn?`<div class="ec-warn"><span>${Lx(x.warn)}</span></div>`:''}${x.ref&&x.ref.length?`<div class="ec-ref">Fichas: ${x.ref.map(r=>`<a href="#${r[0]}">${r[0].slice(1)} · ${esc(r[1])}</a>`).join('')}</div>`:''}</section>`).join('')}
+   <div class="ec-end"><label class="ec-lido"><input type="checkbox" id="eclido" ${lido(c.id)?'checked':''}> Marquei este capítulo como estudado</label>
+   <button class="btn pri" id="ecquiz" style="justify-self:start">Quiz deste capítulo (${c.q.length} perguntas)</button>
+   <div class="ec-nav">${p?`<a href="#h-${p.id}">← ${p.n}</a>`:'<a href="#conhecimento">← Todos os capítulos</a>'}${nx?`<a href="#h-${nx.id}">${nx.n} →</a>`:'<a href="#conhecimento">Todos os capítulos →</a>'}</div></div></div>`;
+  $('#eclido').onchange=e=>{const a=store.get('enc-lido').filter(x=>x!==c.id);if(e.target.checked)a.push(c.id);store.set('enc-lido',a);$('#sidx').dataset.ok='';toast(e.target.checked?'Capítulo marcado como estudado':'Marcação removida');};
+  $('#ecquiz').onclick=()=>{QZ.pend={ks:shuf(c.q.map((_,k)=>'hw:'+c.id+':'+k)),t:'Quiz · '+c.n};location.hash='#quiz';};
+  if(sk!==undefined){const el=$('#ecs'+sk);if(el)requestAnimationFrame(()=>el.scrollIntoView({block:'start'}));}else scrollTo(0,0);
+}
+
+/* ===================== RESUMO EM IMAGEM ===================== */
+function wrap(ctx,t,w){const ws=t.split(' '),ls=[];let l='';ws.forEach(x=>{const tt=l?l+' '+x:x;if(ctx.measureText(tt).width>w&&l){ls.push(l);l=x}else l=tt});if(l)ls.push(l);return ls;}
+let RURL='',RD=null;
+async function resumo(d){
+  try{await Promise.all([document.fonts.load('700 64px "Barlow Condensed"'),document.fonts.load('500 34px Barlow'),document.fonts.load('700 34px Barlow')]);}catch(e){}
+  const W=1080,P=64,c=document.createElement('canvas'),x=c.getContext('2d');c.width=W;c.height=2600;
+  x.fillStyle='#ffffff';x.fillRect(0,0,W,2600);
+  x.font='700 64px "Barlow Condensed", sans-serif';const tl=wrap(x,strip(d.title),W-2*P);
+  const hh=120+tl.length*70;x.fillStyle='#1d2127';x.fillRect(0,0,W,hh);x.fillStyle='#f2b705';x.fillRect(0,hh,W,12);
+  x.fillStyle='#c4c9d0';x.font='600 30px Barlow, sans-serif';x.fillText(`Ficha ${d.id.slice(1)} · ${d.cat} · ${d.type==='HW'?'Hardware':'Software'}`,P,72);
+  x.fillStyle='#ffffff';x.font='700 64px "Barlow Condensed", sans-serif';tl.forEach((l,i)=>x.fillText(l,P,150+i*70));
+  let y=hh+80;
+  const head=t=>{x.fillStyle='#5a616b';x.font='700 30px "Barlow Condensed", sans-serif';x.fillText(t,P,y);y+=46;};
+  const para=(t,ind=0,font='500 34px Barlow, sans-serif',col='#15181d')=>{x.font=font;x.fillStyle=col;wrap(x,strip(t),W-2*P-ind).forEach(l=>{x.fillText(l,P+ind,y);y+=46});};
+  head('O QUE SE OBSERVA');d.sym.forEach(s=>{x.fillStyle='#1c6fd1';x.beginPath();x.arc(P+10,y-12,8,0,7);x.fill();para(s,32);y+=4});y+=26;
+  head('CAUSA MAIS PROVÁVEL');const m=d.cz.find(z=>z[1]==='m')||d.cz[0];x.font='700 36px Barlow, sans-serif';const ml=wrap(x,strip(m[0]),W-2*P-40);const bh=ml.length*48+32;x.fillStyle='#fff8e1';x.strokeStyle='#f2b705';x.lineWidth=5;x.beginPath();x.roundRect(P,y-30,W-2*P,bh,16);x.fill();x.stroke();x.fillStyle='#15181d';y+=12;ml.forEach(l=>{x.fillText(l,P+20,y);y+=48});y+=bh-ml.length*48+8;
+  head('COMECE POR');d.ts.slice(0,3).forEach((t,i)=>{x.fillStyle='#1c6fd1';x.beginPath();x.arc(P+22,y-12,22,0,7);x.fill();x.fillStyle='#fff';x.font='700 28px Barlow, sans-serif';x.fillText(i+1,P+14,y-2);para(t[0],62,'700 34px Barlow, sans-serif');para(t[1],62,'500 30px Barlow, sans-serif','#5a616b');y+=14});y+=20;
+  head('ATENÇÃO');x.font='500 32px Barlow, sans-serif';const ol=wrap(x,strip(d.ob[0]),W-2*P-40);const oh=ol.length*44+30;x.fillStyle='#fff5f5';x.strokeStyle='#c92a2a';x.lineWidth=3;x.beginPath();x.roundRect(P,y-30,W-2*P,oh,16);x.fill();x.stroke();x.fillStyle='#15181d';y+=10;ol.forEach(l=>{x.fillText(l,P+20,y);y+=44});y+=oh-ol.length*44+20;
+  x.fillStyle='#f3f4f1';x.fillRect(0,y,W,90);x.fillStyle='#5a616b';x.font='600 28px Barlow, sans-serif';x.fillText('Apostila Bancada · diagnósticos de bancada',P,y+56);
+  const out=document.createElement('canvas');out.width=W;out.height=y+90;out.getContext('2d').drawImage(c,0,0);
+  RURL=out.toDataURL('image/png');RD=d;
+  $('#card').style.cssText='background:none;width:auto';$('#card').innerHTML=`<img class="shimg" src="${RURL}" alt="Resumo da ficha ${d.id.slice(1)}">`;
+  $('#ov').hidden=false;$('#ov').scrollTop=0;
+}
+$('#ovsh').addEventListener('click',async()=>{if(!RURL)return;const d=RD,P=Cap();
+  try{if(P&&P.Filesystem&&P.Share){const r=await P.Filesystem.writeFile({path:`resumo-${d.id}.png`,data:RURL.split(',')[1],directory:'CACHE'});await P.Share.share({title:d.title,files:[r.uri]});return;}
+    const blob=await (await fetch(RURL)).blob(),file=new File([blob],`resumo-${d.id}.png`,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:d.title});return;}
+    toast('Toque e segure a imagem para salvar');}catch(e){if(!cancelou(e))toast('Toque e segure a imagem para salvar');}});
+
+/* botão voltar do Android */
+if(Cap()&&Cap().App)Cap().App.addListener('backButton',()=>{if(!$('#ov').hidden){$('#ov').hidden=true;return;}if(!$('#pop').hidden){$('#pop').hidden=true;return;}
+  const h=location.hash.slice(1);if(!h||h==='inicio')Cap().App.exitApp();else history.back();});
+
+
+/* rotas */
+const V={s:'#vS',q:'#vQ',h:'#vH',i:'#vI',d:'#vD',t:'#vT',p:'#vP',g:'#vG',c:'#vC',f:'#vF',l:'#vL',o:'#vO',k:'#vK',x:'#vX'};
+function route(){
+  const h=location.hash.slice(1);
+  let v=h==='sumario'?'s':h==='quiz'?'q':(h==='conhecimento'||h.startsWith('h-'))?'h':h==='testes'?'t':h==='preventiva'?'p':h==='glossario'?'g':h==='compatibilidade'?'c':h==='ferramentas'?'f':h==='limpeza'?'l':h==='otimizacao'?'o':h==='codigos'?'k':h==='posformatacao'?'x':(h==='diagnosticos'||/^d\d{3}$/.test(h)||h.startsWith('cat-'))?'d':'i';
+  for(const k in V)$(V[k]).hidden=k!==v;
+  appRoute(v,h);
+  document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
+  {const tb=$('.tabs'),at=tb.querySelector('[aria-current=page]');if(at)tb.scrollLeft=at.offsetLeft-tb.clientWidth/2+at.offsetWidth/2;}
+  $('#pop').hidden=true;
+  if(!D.length)return;
+  if(v==='d'){
+    if(h.startsWith('cat-')){const c=[...new Set(D.map(d=>d.cat))].find(c=>slug(c)===h.slice(4));if(c){cat=c;$('#cat').value=c;}}
+    list();show();
+    if(/^#d\d/.test(location.hash))scrollTo(0,0);
+  } else scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+{const tb=$('.tabs');tb.addEventListener('wheel',e=>{if(tb.scrollWidth>tb.clientWidth&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){tb.scrollLeft+=e.deltaY;e.preventDefault();}},{passive:false});}
+route();
+Promise.all(['data.json','ref.json','enc.json'].map(u=>fetch(u).then(r=>{if(!r.ok)throw new Error(u);return r.json()}))).then(([d,r,e])=>{
+  D=d;R=r;ENC=e;glPrep();
+  $('#cat').insertAdjacentHTML('beforeend',[...new Set(D.map(x=>x.cat))].map(c=>`<option value="${c}">${c} (${D.filter(x=>x.cat===c).length})</option>`).join(''));
+  home();glList();fList();route();
+}).catch(()=>{$('#stats').innerHTML='<div class="stat"><h3>Não foi possível carregar as fichas.</h3><p>Recarregue a página.</p></div>';});
+}
+</script>
+</body>
+</html>
